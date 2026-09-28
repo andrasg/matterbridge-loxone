@@ -16,7 +16,8 @@
     },
     "host": {
       "description": "Loxone IP address",
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "port": {
       "description": "Loxone port",
@@ -25,11 +26,13 @@
     },
     "username": {
       "description": "Loxone username",
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "password": {
       "description": "Loxone password",
       "type": "string",
+      "minLength": 1,
       "ui:widget": "password"
     },
     "uuidsandtypes": {

@@ -12,6 +12,16 @@ import type { LoxoneDevice } from './devices/LoxoneDevice.js';
 import { GIT_BRANCH, GIT_COMMIT } from './gitInfo.js';
 import type { LoxonePlatformConfig } from './LoxonePlatformConfig.js';
 
+/**
+ * Checks that a required config value is a string containing more than whitespace.
+ *
+ * @param {unknown} value The config value.
+ * @returns {boolean} True when the value is a non-blank string.
+ */
+function isRequiredString(value: unknown): value is string {
+  return isValidString(value) && value.trim().length > 0;
+}
+
 export class LoxonePlatform extends MatterbridgeDynamicPlatform implements DeviceHost {
   public loxoneClient: LoxoneClient;
   private statusDevices = new Map<string, LoxoneDevice[]>();
@@ -42,17 +52,17 @@ export class LoxonePlatform extends MatterbridgeDynamicPlatform implements Devic
     this.log.info(`Initializing platform ${this.config.name}`);
     this.log.debug(`Code build from branch '${GIT_BRANCH}', commit '${GIT_COMMIT}'`);
 
-    // validate the Loxone config
-    if (!isValidString(this.config.host)) {
+    // validate the Loxone config; host, username and password must not be empty or blank
+    if (!isRequiredString(this.config.host)) {
       throw new Error('Loxone host is not set.');
     }
     if (!isValidNumber(this.config.port, 1, 65535)) {
       throw new Error('Loxone port is not set.');
     }
-    if (!isValidString(this.config.username)) {
+    if (!isRequiredString(this.config.username)) {
       throw new Error('Loxone username is not set.');
     }
-    if (!isValidString(this.config.password)) {
+    if (!isRequiredString(this.config.password)) {
       throw new Error('Loxone password is not set.');
     }
 

@@ -58,10 +58,10 @@ RGBW endpoints expose hue/saturation and colour temperature, not XY or enhanced 
 
 The plugin needs to be configured before use with the following values:
 
-- host - the IP address of the Loxone Miniserver
-- port - the port of the web interface on Loxone
-- username - the username to use for connecting
-- passowrd - the passowrd to use for connecting
+- host - the IP address of the Loxone Miniserver (required)
+- port - the port of the web interface on Loxone (required)
+- username - the username to use for connecting (required)
+- password - the password to use for connecting (required)
 - uuidsandtypes - list of UUID's and types to map to matter devices
 - logevents - when enabled, log will contain all received Loxone events, not just the ones that have been configured (careful, lot of log!)
 - dumpcontrols - dumps all discovered Loxone controls and their UUIDs
