@@ -1,0 +1,1458 @@
+{
+  "description": "Anonymised Loxone structure sections and state events captured read-only from a Miniserver testbench. Names and UUIDs are replaced. initialEvents are the sample control's values after enableUpdates(); liveEvents are later changes from any control of the same type (fromSampleControl marks the sample control), capped at 60 per sample.",
+  "listenedMs": 120000,
+  "samples": {
+    "LightControllerV2": {
+      "uuidAction": "68b748e4-8084-35b2-355b2b30f9fc6b22",
+      "structureSection": {
+        "name": "LightControllerV2 sample",
+        "type": "LightControllerV2",
+        "uuidAction": "68b748e4-8084-35b2-355b2b30f9fc6b22",
+        "room": "0f335b29-b4b3-fd40-bf23d896d3f23523",
+        "cat": "LightControllerV2 sample",
+        "defaultRating": 1,
+        "isFavorite": true,
+        "isSecured": false,
+        "restrictions": 0,
+        "details": {
+          "jLockable": true,
+          "controlHistory": true,
+          "hasHistory": 20,
+          "movementScene": 1,
+          "masterValue": "68b748e4-8084-35b2-355b2b30f9fc6b22/masterValue"
+        },
+        "states": {
+          "jLocked": "021db2ae-3bce-adac-d6a546790f983596",
+          "activeMoods": "c8ba35e0-d13b-ac08-a8b24583475137af",
+          "moodList": "b5bc8b33-3937-d898-b316b8109615e435",
+          "activeMoodsNum": "63cc225b-9fe5-0917-45811a66ebd7c5ea",
+          "favoriteMoods": "50326fa3-d801-9db9-96ed5b6078a1c96d",
+          "additionalMoods": "0bfa84b1-560c-593b-8e874c7c028f7c3d",
+          "circuitNames": "67c258c8-4b7c-db34-5e00cef9168c557d",
+          "daylightConfig": "59180d5c-6252-26b1-eed0bb44cf87eb07",
+          "presence": "bb0f6305-05e2-9d4c-37bbc26d84ca1fc7"
+        },
+        "subControls": {
+          "68b748e4-8084-35b2-355b2b30f9fc6b22/masterValue": {
+            "name": "LightControllerV2 sample",
+            "type": "Dimmer",
+            "uuidAction": "68b748e4-8084-35b2-355b2b30f9fc6b22/masterValue",
+            "defaultRating": 0,
+            "isFavorite": false,
+            "isSecured": false,
+            "restrictions": 0,
+            "states": {
+              "position": "e0d1c580-1734-6f7a-3078530acd6b25b1",
+              "min": "ba3d2cfe-d15f-82e1-496c102fd8804b5d",
+              "max": "ef384137-22b0-328a-43fffe7db8e6f6c9",
+              "step": "738cf276-4e0d-95b5-6678328dd69f242b"
+            }
+          },
+          "68b748e4-8084-35b2-355b2b30f9fc6b22/AI1": {
+            "name": "LightControllerV2 sample",
+            "type": "Dimmer",
+            "uuidAction": "68b748e4-8084-35b2-355b2b30f9fc6b22/AI1",
+            "defaultRating": 0,
+            "isFavorite": false,
+            "isSecured": false,
+            "restrictions": 0,
+            "states": {
+              "position": "429fda77-f092-0f4d-8bf0a3ca5b1a72ba",
+              "min": "16564f29-a4da-56f3-8cc9d54019986c2f",
+              "max": "4598301c-0db4-eb5c-9119ec4ce871e91d",
+              "step": "738cf276-4e0d-95b5-6678328dd69f242b"
+            }
+          },
+          "68b748e4-8084-35b2-355b2b30f9fc6b22/AI2": {
+            "name": "LightControllerV2 sample",
+            "type": "Dimmer",
+            "uuidAction": "68b748e4-8084-35b2-355b2b30f9fc6b22/AI2",
+            "defaultRating": 0,
+            "isFavorite": false,
+            "isSecured": false,
+            "restrictions": 0,
+            "states": {
+              "position": "4b8c2360-8bb0-fbb4-9dcc2003f3c8fe07",
+              "min": "16564f29-a4da-56f3-8cc9d54019986c2f",
+              "max": "4598301c-0db4-eb5c-9119ec4ce871e91d",
+              "step": "738cf276-4e0d-95b5-6678328dd69f242b"
+            }
+          },
+          "68b748e4-8084-35b2-355b2b30f9fc6b22/AI3": {
+            "name": "LightControllerV2 sample",
+            "type": "Switch",
+            "uuidAction": "68b748e4-8084-35b2-355b2b30f9fc6b22/AI3",
+            "defaultRating": 0,
+            "isFavorite": false,
+            "isSecured": false,
+            "restrictions": 0,
+            "states": {
+              "active": "d7948fa5-1d9e-f9bb-6080254ce679b691"
+            }
+          },
+          "68b748e4-8084-35b2-355b2b30f9fc6b22/AI4": {
+            "name": "LightControllerV2 sample",
+            "type": "Dimmer",
+            "uuidAction": "68b748e4-8084-35b2-355b2b30f9fc6b22/AI4",
+            "defaultRating": 0,
+            "isFavorite": false,
+            "isSecured": false,
+            "restrictions": 0,
+            "states": {
+              "position": "afe632f8-5d0a-d11b-a7f0e1bfa537a2c3",
+              "min": "16564f29-a4da-56f3-8cc9d54019986c2f",
+              "max": "4598301c-0db4-eb5c-9119ec4ce871e91d",
+              "step": "738cf276-4e0d-95b5-6678328dd69f242b"
+            }
+          }
+        }
+      },
+      "initialEvents": [
+        {
+          "state": "jLocked",
+          "text": ""
+        },
+        {
+          "state": "activeMoods",
+          "text": "[778]"
+        },
+        {
+          "state": "moodList",
+          "text": "[{\"name\":\"Mood 777\",\"defaultIcon\":0,\"id\":777,\"static\":false},{\"name\":\"Mood 778\",\"defaultIcon\":0,\"id\":778,\"static\":true},{\"name\":\"Mood 2\",\"defaultIcon\":0,\"id\":2,\"static\":false},{\"name\":\"Mood 1\",\"defaultIcon\":0,\"id\":1,\"static\":false,\"used\":2},{\"name\":\"Mood 3\",\"defaultIcon\":0,\"id\":3,\"static\":false},{\"name\":\"Mood 4\",\"defaultIcon\":0,\"id\":4,\"static\":false,\"used\":2}]"
+        },
+        {
+          "state": "activeMoodsNum",
+          "value": 778
+        },
+        {
+          "state": "favoriteMoods",
+          "text": "[778,2,1,3]"
+        },
+        {
+          "state": "additionalMoods",
+          "text": "[777,4]"
+        },
+        {
+          "state": "circuitNames",
+          "text": "sample text"
+        },
+        {
+          "state": "daylightConfig",
+          "text": "sample text"
+        },
+        {
+          "state": "presence",
+          "value": 3
+        }
+      ],
+      "liveEvents": []
+    },
+    "LightControllerV2/Dimmer": {
+      "uuidAction": "68b748e4-8084-35b2-355b2b30f9fc6b22/AI4",
+      "structureSection": {
+        "name": "Dimmer sample",
+        "type": "Dimmer",
+        "uuidAction": "68b748e4-8084-35b2-355b2b30f9fc6b22/AI4",
+        "defaultRating": 0,
+        "isFavorite": false,
+        "isSecured": false,
+        "restrictions": 0,
+        "states": {
+          "position": "afe632f8-5d0a-d11b-a7f0e1bfa537a2c3",
+          "min": "16564f29-a4da-56f3-8cc9d54019986c2f",
+          "max": "4598301c-0db4-eb5c-9119ec4ce871e91d",
+          "step": "738cf276-4e0d-95b5-6678328dd69f242b"
+        }
+      },
+      "parentStructureSection": {
+        "name": "LightControllerV2 sample",
+        "type": "LightControllerV2",
+        "uuidAction": "68b748e4-8084-35b2-355b2b30f9fc6b22",
+        "room": "0f335b29-b4b3-fd40-bf23d896d3f23523",
+        "cat": "LightControllerV2 sample",
+        "defaultRating": 1,
+        "isFavorite": true,
+        "isSecured": false,
+        "restrictions": 0,
+        "details": {
+          "jLockable": true,
+          "controlHistory": true,
+          "hasHistory": 20,
+          "movementScene": 1,
+          "masterValue": "68b748e4-8084-35b2-355b2b30f9fc6b22/masterValue"
+        },
+        "states": {
+          "jLocked": "021db2ae-3bce-adac-d6a546790f983596",
+          "activeMoods": "c8ba35e0-d13b-ac08-a8b24583475137af",
+          "moodList": "b5bc8b33-3937-d898-b316b8109615e435",
+          "activeMoodsNum": "63cc225b-9fe5-0917-45811a66ebd7c5ea",
+          "favoriteMoods": "50326fa3-d801-9db9-96ed5b6078a1c96d",
+          "additionalMoods": "0bfa84b1-560c-593b-8e874c7c028f7c3d",
+          "circuitNames": "67c258c8-4b7c-db34-5e00cef9168c557d",
+          "daylightConfig": "59180d5c-6252-26b1-eed0bb44cf87eb07",
+          "presence": "bb0f6305-05e2-9d4c-37bbc26d84ca1fc7"
+        }
+      },
+      "initialEvents": [
+        {
+          "state": "position",
+          "value": 0
+        },
+        {
+          "state": "min",
+          "value": 0
+        },
+        {
+          "state": "max",
+          "value": 100
+        },
+        {
+          "state": "step",
+          "value": 2
+        }
+      ],
+      "liveEvents": []
+    },
+    "LightControllerV2/Switch": {
+      "uuidAction": "68b748e4-8084-35b2-355b2b30f9fc6b22/AI3",
+      "structureSection": {
+        "name": "Switch sample",
+        "type": "Switch",
+        "uuidAction": "68b748e4-8084-35b2-355b2b30f9fc6b22/AI3",
+        "defaultRating": 0,
+        "isFavorite": false,
+        "isSecured": false,
+        "restrictions": 0,
+        "states": {
+          "active": "d7948fa5-1d9e-f9bb-6080254ce679b691"
+        }
+      },
+      "parentStructureSection": {
+        "name": "LightControllerV2 sample",
+        "type": "LightControllerV2",
+        "uuidAction": "68b748e4-8084-35b2-355b2b30f9fc6b22",
+        "room": "0f335b29-b4b3-fd40-bf23d896d3f23523",
+        "cat": "LightControllerV2 sample",
+        "defaultRating": 1,
+        "isFavorite": true,
+        "isSecured": false,
+        "restrictions": 0,
+        "details": {
+          "jLockable": true,
+          "controlHistory": true,
+          "hasHistory": 20,
+          "movementScene": 1,
+          "masterValue": "68b748e4-8084-35b2-355b2b30f9fc6b22/masterValue"
+        },
+        "states": {
+          "jLocked": "021db2ae-3bce-adac-d6a546790f983596",
+          "activeMoods": "c8ba35e0-d13b-ac08-a8b24583475137af",
+          "moodList": "b5bc8b33-3937-d898-b316b8109615e435",
+          "activeMoodsNum": "63cc225b-9fe5-0917-45811a66ebd7c5ea",
+          "favoriteMoods": "50326fa3-d801-9db9-96ed5b6078a1c96d",
+          "additionalMoods": "0bfa84b1-560c-593b-8e874c7c028f7c3d",
+          "circuitNames": "67c258c8-4b7c-db34-5e00cef9168c557d",
+          "daylightConfig": "59180d5c-6252-26b1-eed0bb44cf87eb07",
+          "presence": "bb0f6305-05e2-9d4c-37bbc26d84ca1fc7"
+        }
+      },
+      "initialEvents": [
+        {
+          "state": "active",
+          "value": 0
+        }
+      ],
+      "liveEvents": []
+    },
+    "LightControllerV2/ColorPickerV2:TunableWhite": {
+      "uuidAction": "65d37107-b16e-09da-60154816c535e7e4/AI5",
+      "structureSection": {
+        "name": "ColorPickerV2:TunableWhite sample",
+        "type": "ColorPickerV2",
+        "uuidAction": "65d37107-b16e-09da-60154816c535e7e4/AI5",
+        "defaultRating": 0,
+        "isFavorite": false,
+        "isSecured": false,
+        "restrictions": 0,
+        "details": {
+          "pickerType": "TunableWhite",
+          "TWMin": 2200,
+          "TWMax": 6500
+        },
+        "states": {
+          "color": "84bb98a1-4ae1-09ac-2abf3ea8ed1ceda6",
+          "sequence": "57a3b4ba-d329-9237-2e88799308e82d12",
+          "sequenceColorIdx": "22049c38-13de-681d-ad1e34bdf51175fe"
+        }
+      },
+      "parentStructureSection": {
+        "name": "LightControllerV2 sample",
+        "type": "LightControllerV2",
+        "uuidAction": "65d37107-b16e-09da-60154816c535e7e4",
+        "room": "7ddc58f2-e33d-961f-ad256aa40c8517eb",
+        "cat": "LightControllerV2 sample",
+        "defaultRating": 1,
+        "isFavorite": false,
+        "isSecured": false,
+        "restrictions": 0,
+        "details": {
+          "jLockable": true,
+          "controlHistory": true,
+          "hasHistory": 20,
+          "movementScene": 1,
+          "masterValue": "65d37107-b16e-09da-60154816c535e7e4/masterValue"
+        },
+        "states": {
+          "jLocked": "a254cc75-f3eb-ce8e-8bb41d88ec48fb17",
+          "activeMoods": "9aa10410-2e40-669b-bc816a20419506b9",
+          "moodList": "943b0668-9a45-d69b-c9c806478e3fbf67",
+          "activeMoodsNum": "ae0e7cbb-1e5d-ea98-4c51ed773d4230cd",
+          "favoriteMoods": "97f02b1f-fd72-91bd-95b2e60f21ae2490",
+          "additionalMoods": "9bb05eb2-75e3-f85f-d3a440caf00149ed",
+          "circuitNames": "a70dae72-a0e5-31d3-5ed7fb3a933a6365",
+          "daylightConfig": "33b6f5c1-3090-65e9-b860a2cf7bd7eda9",
+          "presence": "3a439a23-659a-816c-bbf46f42ad1331b9"
+        }
+      },
+      "initialEvents": [
+        {
+          "state": "color",
+          "text": "temp(0,4600)"
+        },
+        {
+          "state": "sequence",
+          "text": ""
+        },
+        {
+          "state": "sequenceColorIdx",
+          "value": -1
+        }
+      ],
+      "liveEvents": []
+    },
+    "LightControllerV2/ColorPickerV2:Rgb": {
+      "uuidAction": "9b48312f-cf12-4d2d-9c3613b2df3d521c/masterColor",
+      "structureSection": {
+        "name": "ColorPickerV2:Rgb sample",
+        "type": "ColorPickerV2",
+        "uuidAction": "9b48312f-cf12-4d2d-9c3613b2df3d521c/masterColor",
+        "defaultRating": 0,
+        "isFavorite": false,
+        "isSecured": false,
+        "restrictions": 0,
+        "details": {
+          "pickerType": "Rgb",
+          "TWMin": 2000,
+          "TWMax": 6500
+        },
+        "states": {
+          "color": "f9a7f6b1-cbd0-eca2-5f343571705a01bb",
+          "sequence": "a7690080-caa7-aa72-51d225411e56dfd3",
+          "sequenceColorIdx": "43cf5b93-cabc-8805-a408149d2370f365"
+        }
+      },
+      "parentStructureSection": {
+        "name": "LightControllerV2 sample",
+        "type": "LightControllerV2",
+        "uuidAction": "9b48312f-cf12-4d2d-9c3613b2df3d521c",
+        "room": "1ce420c1-9490-ddee-04017a348c97d0ae",
+        "cat": "LightControllerV2 sample",
+        "defaultRating": 5,
+        "isFavorite": true,
+        "isSecured": false,
+        "restrictions": 0,
+        "details": {
+          "jLockable": true,
+          "controlHistory": true,
+          "hasHistory": 20,
+          "movementScene": 1,
+          "masterValue": "9b48312f-cf12-4d2d-9c3613b2df3d521c/masterValue",
+          "masterColor": "9b48312f-cf12-4d2d-9c3613b2df3d521c/masterColor"
+        },
+        "states": {
+          "jLocked": "86ef84d7-5d57-928f-03431174f51b0592",
+          "activeMoods": "45f16ec3-c11e-a046-04ad6c79d27faa90",
+          "moodList": "9467c55c-c7aa-1c4c-a794d03206c6f5fb",
+          "activeMoodsNum": "a17f34be-dce0-4a6b-94c132e676e48a4f",
+          "favoriteMoods": "50082e03-c726-a7d9-3dfb4f92258d28d0",
+          "additionalMoods": "bb8187a9-3627-f53e-19528b5e5899344e",
+          "circuitNames": "761febf0-235e-9d55-3dac4bf90ff7a10e",
+          "daylightConfig": "94496a9d-5f62-5c3b-08dc62d51e52c36c",
+          "presence": "fd8db599-6f84-898c-4326cd5e646e4510"
+        }
+      },
+      "initialEvents": [
+        {
+          "state": "color",
+          "text": "hsv(0,0,0)"
+        },
+        {
+          "state": "sequence",
+          "text": ""
+        },
+        {
+          "state": "sequenceColorIdx",
+          "value": -1
+        }
+      ],
+      "liveEvents": []
+    },
+    "Radio": {
+      "uuidAction": "f0576422-d645-6ce6-52b19c7820e17307",
+      "structureSection": {
+        "name": "Radio sample",
+        "type": "Radio",
+        "uuidAction": "f0576422-d645-6ce6-52b19c7820e17307",
+        "room": "2db30cfc-425c-c82b-2b0ccee8f4b88ef8",
+        "defaultRating": 10,
+        "isFavorite": true,
+        "isSecured": false,
+        "defaultIcon": "Radio sample",
+        "restrictions": 0,
+        "details": {
+          "jLockable": true,
+          "allOff": "All off",
+          "outputs": {
+            "1": "Output 1",
+            "2": "Output 2",
+            "3": "Output 3",
+            "7": "Output 7",
+            "8": "Output 8"
+          }
+        },
+        "states": {
+          "jLocked": "21ff7fef-abee-05eb-0bf3ab3760c21d28",
+          "activeOutput": "ae37bd12-9071-f193-250233eb380d6c5e"
+        }
+      },
+      "initialEvents": [
+        {
+          "state": "jLocked",
+          "text": ""
+        },
+        {
+          "state": "activeOutput",
+          "value": 8
+        }
+      ],
+      "liveEvents": []
+    },
+    "Jalousie": {
+      "uuidAction": "9b61396c-ea9f-ab78-95b28147bc13c190",
+      "structureSection": {
+        "name": "Jalousie sample",
+        "type": "Jalousie",
+        "uuidAction": "9b61396c-ea9f-ab78-95b28147bc13c190",
+        "room": "0f335b29-b4b3-fd40-bf23d896d3f23523",
+        "cat": "Jalousie sample",
+        "defaultRating": 1,
+        "isFavorite": false,
+        "isSecured": false,
+        "restrictions": 0,
+        "details": {
+          "jLockable": true,
+          "controlHistory": true,
+          "hasHistory": 20,
+          "isAutomatic": true,
+          "animation": 1,
+          "type": 348
+        },
+        "states": {
+          "jLocked": "dfff2684-f4b1-fea4-37c9aa777c47418e",
+          "infoText": "a7a58668-1870-5819-dc04c7ad08973ea6",
+          "up": "2c72d632-963f-49b5-c5d8eb3f67b2fa42",
+          "down": "0c12a50b-68cb-5359-5ae5fdd7d79acdcc",
+          "position": "dbc3578f-5535-3d5c-9593707567f83188",
+          "shadePosition": "7eb9c586-7a56-2596-8067455143bf939c",
+          "safetyActive": "1730d7f5-843d-ae9a-c6aae119dbb19eee",
+          "autoAllowed": "94e658dc-0b53-10e6-3b6c6717cfc71fc6",
+          "autoActive": "1de55ac0-53e1-21a6-04d182ef73ec84b7",
+          "locked": "f0c74dcb-7928-b2c6-2c607a38bb48a6e5",
+          "autoInfoText": "01e91e5e-5f1d-3f75-e16339fd5ca21580",
+          "autoState": "9fe81977-15f2-9f30-117eae8a72629328",
+          "deviceState": "b54ed0f0-afb1-92fd-983184464b720d61",
+          "targetPosition": "cf91cc38-9626-79bb-b18858b8aa437c9a",
+          "targetPositionLamelle": "be6653fb-1257-7de1-e26e6ba698c9dfac",
+          "adjustingEndPos": "ba1a6824-2e4a-a3ec-a7ed202fa735bb46"
+        }
+      },
+      "initialEvents": [
+        {
+          "state": "jLocked",
+          "text": ""
+        },
+        {
+          "state": "infoText",
+          "text": ""
+        },
+        {
+          "state": "up",
+          "value": 0
+        },
+        {
+          "state": "down",
+          "value": 0
+        },
+        {
+          "state": "position",
+          "value": 1
+        },
+        {
+          "state": "shadePosition",
+          "value": 1
+        },
+        {
+          "state": "safetyActive",
+          "value": 0
+        },
+        {
+          "state": "autoAllowed",
+          "value": 0
+        },
+        {
+          "state": "autoActive",
+          "value": 0
+        },
+        {
+          "state": "locked",
+          "value": 0
+        },
+        {
+          "state": "autoInfoText",
+          "text": "sample text"
+        },
+        {
+          "state": "autoState",
+          "value": 4
+        },
+        {
+          "state": "deviceState",
+          "value": 0
+        },
+        {
+          "state": "targetPosition",
+          "value": 1
+        },
+        {
+          "state": "targetPositionLamelle",
+          "value": 1
+        },
+        {
+          "state": "adjustingEndPos",
+          "value": 0
+        }
+      ],
+      "liveEvents": []
+    },
+    "AcControl": {
+      "uuidAction": "b6f4e7c1-7ccf-eb22-4108aa3b3eda6ec3",
+      "structureSection": {
+        "name": "AcControl sample",
+        "type": "AcControl",
+        "uuidAction": "b6f4e7c1-7ccf-eb22-4108aa3b3eda6ec3",
+        "room": "8964078f-4359-3dd5-7c6579d27c6dba26",
+        "cat": "AcControl sample",
+        "defaultRating": 5,
+        "isFavorite": true,
+        "isSecured": false,
+        "restrictions": 0,
+        "details": {
+          "jLockable": true,
+          "controlHistory": true,
+          "hasHistory": 20,
+          "modes": [
+            {
+              "id": 1,
+              "used": true
+            },
+            {
+              "id": 2,
+              "used": true
+            },
+            {
+              "id": 3,
+              "used": true
+            },
+            {
+              "id": 4,
+              "used": true
+            },
+            {
+              "id": 5,
+              "used": true
+            }
+          ],
+          "airflow": [
+            {
+              "id": 1,
+              "used": true
+            },
+            {
+              "id": 2,
+              "used": true
+            },
+            {
+              "id": 3,
+              "used": true
+            },
+            {
+              "id": 4,
+              "used": true
+            },
+            {
+              "id": 5,
+              "used": true
+            },
+            {
+              "id": 6,
+              "used": true
+            },
+            {
+              "id": 7,
+              "used": true
+            },
+            {
+              "id": 8,
+              "used": true
+            }
+          ],
+          "fanspeed": [
+            {
+              "id": 0,
+              "used": true
+            },
+            {
+              "id": 1,
+              "used": true
+            },
+            {
+              "id": 2,
+              "used": true
+            },
+            {
+              "id": 3,
+              "used": true
+            },
+            {
+              "id": 4,
+              "used": true
+            },
+            {
+              "id": 5,
+              "used": true
+            },
+            {
+              "id": 6,
+              "used": true
+            },
+            {
+              "id": 7,
+              "used": true
+            }
+          ],
+          "connectedInputs": 22,
+          "connectedParameters": 0,
+          "externalControlled": false
+        },
+        "states": {
+          "jLocked": "dd050568-8cfe-0014-5d4f74286f5d612d",
+          "status": "989846ef-44db-0389-a064fd4ca43e8139",
+          "mode": "7e63944a-44a9-e736-c163575aff3ebad6",
+          "fan": "d743d5e3-f462-a2f9-4cbd3a250b6ff7d1",
+          "ventMode": "6b16c3d1-3411-6882-91ea5b75fbda42a7",
+          "targetTemperature": "be935781-d5b2-9198-7e74e306fee608ed",
+          "temperature": "bb15372f-44f1-b565-fd680883d340ac10",
+          "pauseTime": "0016e7c6-e2c1-3940-736c123967c5f939",
+          "silentMode": "3a1be06e-c2c4-becf-79b30f542703c7b5",
+          "minTemp": "d689f1de-0bb3-3f03-7b84d149eb5689cd",
+          "maxTemp": "3784b497-569e-c1e8-0f1c7223043bbc44",
+          "operatingModes": "5c6a08f5-7c02-3c6a-5102286b074d83b1",
+          "fanspeeds": "b9af03b6-b966-309a-be96028a46a051e2",
+          "airflows": "08599eb0-6dca-ee82-4ad579a68d3e1d25",
+          "override": "75583410-eb73-10d6-7ce2dd36e050a9c6",
+          "pauseUntil": "825100f3-e074-c2be-5b78a559e423e29f",
+          "pauseReason": "a3e78416-ce6e-4cf6-ad60cfe4382167d7",
+          "settings": "e5f94e55-bf26-93d6-d3f1f1a93ca98e9e"
+        },
+        "links": ["c6ecf267-c92a-d2bf-e9e361b06c0542c6", "2b862087-0322-af9e-cb830892cad62058"]
+      },
+      "initialEvents": [
+        {
+          "state": "jLocked",
+          "text": ""
+        },
+        {
+          "state": "status",
+          "value": 0
+        },
+        {
+          "state": "mode",
+          "value": 3
+        },
+        {
+          "state": "fan",
+          "value": 1
+        },
+        {
+          "state": "ventMode",
+          "value": 8
+        },
+        {
+          "state": "targetTemperature",
+          "value": 23
+        },
+        {
+          "state": "temperature",
+          "value": 21.7
+        },
+        {
+          "state": "pauseTime",
+          "value": 7200
+        },
+        {
+          "state": "silentMode",
+          "value": 0
+        },
+        {
+          "state": "minTemp",
+          "value": 1
+        },
+        {
+          "state": "maxTemp",
+          "value": 40
+        },
+        {
+          "state": "operatingModes",
+          "text": "sample text"
+        },
+        {
+          "state": "fanspeeds",
+          "text": "sample text"
+        },
+        {
+          "state": "airflows",
+          "text": "sample text"
+        },
+        {
+          "state": "override",
+          "text": "sample text"
+        },
+        {
+          "state": "pauseUntil",
+          "value": 0
+        },
+        {
+          "state": "pauseReason",
+          "value": 0
+        },
+        {
+          "state": "settings",
+          "text": "sample text"
+        }
+      ],
+      "liveEvents": [
+        {
+          "atMs": 15271,
+          "fromSampleControl": false,
+          "state": "temperature",
+          "value": 22.779999999999998
+        },
+        {
+          "atMs": 45276,
+          "fromSampleControl": false,
+          "state": "temperature",
+          "value": 22.77
+        },
+        {
+          "atMs": 75273,
+          "fromSampleControl": false,
+          "state": "temperature",
+          "value": 22.759999999999998
+        }
+      ]
+    },
+    "SmokeAlarm": {
+      "uuidAction": "02d1fbaa-0f00-00fb-8bc291148ba3e508",
+      "structureSection": {
+        "name": "SmokeAlarm sample",
+        "type": "SmokeAlarm",
+        "uuidAction": "02d1fbaa-0f00-00fb-8bc291148ba3e508",
+        "room": "db908729-ce91-53d0-4e240dca983eb86e",
+        "cat": "SmokeAlarm sample",
+        "defaultRating": 0,
+        "isFavorite": false,
+        "isSecured": false,
+        "restrictions": 0,
+        "details": {
+          "jLockable": true,
+          "hasAcousticAlarm": false,
+          "availableAlarms": 2
+        },
+        "states": {
+          "jLocked": "03f25c3c-4103-8183-3230b31cd4cd2b40",
+          "sensors": "02d1fbaa-0f00-00fb-8bc291148ba3e508",
+          "testAlarm": "2cfb9550-c6eb-3d45-0bf7d0779b6c7254",
+          "acousticAlarm": "25b5e9c7-5fb8-4a8e-274644ffc2006f17",
+          "level": "ca667f42-30a1-5298-6677b759717cb490",
+          "nextLevel": "d4104819-bcf8-4857-3138170ac185db71",
+          "nextLevelDelay": "9beaa62b-f3e6-783b-078c875483454f2e",
+          "nextLevelDelayTotal": "82911169-af5a-9a91-663008c7ad294d97",
+          "timeServiceMode": "d3dd3fa4-53be-43e8-4038f08642c4cac4",
+          "alarmCause": "4dd9edca-6f2c-49e0-2e547617da59e585",
+          "startTime": "edf4f4a1-ccb0-57b1-6be59299813ccc75",
+          "areAlarmSignalsOff": "5bcc5e58-5d80-886e-542eae87314cb1b7",
+          "spdPendingAcknowledge": "401fd4af-7396-900c-9859c8cf4c19240b"
+        },
+        "subControls": {
+          "02d1fbaa-0f00-00fb-8bc291148ba3e508/sensors": {
+            "name": "SmokeAlarm sample",
+            "type": "Tracker",
+            "uuidAction": "02d1fbaa-0f00-00fb-8bc291148ba3e508/sensors",
+            "defaultRating": 0,
+            "isFavorite": false,
+            "isSecured": false,
+            "restrictions": 0,
+            "details": {
+              "maxEntries": 40
+            },
+            "states": {
+              "entries": "02d1fbaa-0f00-00fb-8bc291148ba3e508"
+            }
+          }
+        }
+      },
+      "initialEvents": [
+        {
+          "state": "jLocked",
+          "text": ""
+        },
+        {
+          "state": "testAlarm",
+          "value": 0
+        },
+        {
+          "state": "acousticAlarm",
+          "value": 0
+        },
+        {
+          "state": "level",
+          "value": 0
+        },
+        {
+          "state": "nextLevel",
+          "value": 0
+        },
+        {
+          "state": "nextLevelDelay",
+          "value": 0
+        },
+        {
+          "state": "nextLevelDelayTotal",
+          "value": 0
+        },
+        {
+          "state": "timeServiceMode",
+          "value": 0
+        },
+        {
+          "state": "alarmCause",
+          "value": 0
+        },
+        {
+          "state": "startTime",
+          "text": ""
+        },
+        {
+          "state": "areAlarmSignalsOff",
+          "value": 0
+        },
+        {
+          "state": "spdPendingAcknowledge",
+          "value": 0
+        }
+      ],
+      "liveEvents": []
+    },
+    "InfoOnlyAnalog": {
+      "uuidAction": "bb6aecd4-2b22-0876-f3a7654ee400d157",
+      "structureSection": {
+        "name": "InfoOnlyAnalog sample",
+        "type": "InfoOnlyAnalog",
+        "uuidAction": "bb6aecd4-2b22-0876-f3a7654ee400d157",
+        "room": "0f335b29-b4b3-fd40-bf23d896d3f23523",
+        "cat": "InfoOnlyAnalog sample",
+        "defaultRating": 0,
+        "isFavorite": false,
+        "isSecured": false,
+        "defaultIcon": null,
+        "restrictions": 0,
+        "details": {
+          "jLockable": false,
+          "format": "%.1f °C"
+        },
+        "states": {
+          "value": "bb6aecd4-2b22-0876-f3a7654ee400d157",
+          "error": "bbe2b30a-82c5-cbb7-25f9852def3eddb8"
+        }
+      },
+      "initialEvents": [
+        {
+          "state": "value",
+          "value": 28
+        },
+        {
+          "state": "error",
+          "value": 0
+        }
+      ],
+      "liveEvents": [
+        {
+          "atMs": 601,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 14.444444444444457
+        },
+        {
+          "atMs": 1625,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 13.333333333333258
+        },
+        {
+          "atMs": 2712,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 14.444444444444457
+        },
+        {
+          "atMs": 3741,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 13.333333333333258
+        },
+        {
+          "atMs": 4830,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 14.444444444444457
+        },
+        {
+          "atMs": 5793,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 13.333333333333258
+        },
+        {
+          "atMs": 6050,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 72
+        },
+        {
+          "atMs": 6820,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 14.444444444444457
+        },
+        {
+          "atMs": 7844,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 13.333333333333258
+        },
+        {
+          "atMs": 8041,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 22.1
+        },
+        {
+          "atMs": 8041,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 25.2
+        },
+        {
+          "atMs": 8041,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 57
+        },
+        {
+          "atMs": 8041,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 100
+        },
+        {
+          "atMs": 8041,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 27.2
+        },
+        {
+          "atMs": 8745,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 23.125
+        },
+        {
+          "atMs": 8745,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 22.984375
+        },
+        {
+          "atMs": 8745,
+          "fromSampleControl": false,
+          "state": "error",
+          "value": 0
+        },
+        {
+          "atMs": 8872,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 14.444444444444457
+        },
+        {
+          "atMs": 9001,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 12
+        },
+        {
+          "atMs": 9065,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 22.5625
+        },
+        {
+          "atMs": 9065,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 36.41569003947228
+        },
+        {
+          "atMs": 9065,
+          "fromSampleControl": false,
+          "state": "error",
+          "value": 0
+        },
+        {
+          "atMs": 9513,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 40.875
+        },
+        {
+          "atMs": 9577,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 35.66745770160304
+        },
+        {
+          "atMs": 9577,
+          "fromSampleControl": false,
+          "state": "error",
+          "value": 0
+        },
+        {
+          "atMs": 9881,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 13.333333333333258
+        },
+        {
+          "atMs": 11101,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 14.444444444444457
+        },
+        {
+          "atMs": 12125,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 13.333333333333258
+        },
+        {
+          "atMs": 13151,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 14.444444444444457
+        },
+        {
+          "atMs": 14117,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 13.333333333333258
+        },
+        {
+          "atMs": 15271,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 22.779999999999998
+        },
+        {
+          "atMs": 15271,
+          "fromSampleControl": false,
+          "state": "error",
+          "value": 0
+        },
+        {
+          "atMs": 15271,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 22.7875
+        },
+        {
+          "atMs": 15271,
+          "fromSampleControl": false,
+          "state": "error",
+          "value": 0
+        },
+        {
+          "atMs": 15401,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 14.444444444444457
+        },
+        {
+          "atMs": 16043,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 70
+        },
+        {
+          "atMs": 16431,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 13.333333333333258
+        },
+        {
+          "atMs": 17647,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 14.444444444444457
+        },
+        {
+          "atMs": 18095,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 22.8
+        },
+        {
+          "atMs": 18607,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 13.333333333333258
+        },
+        {
+          "atMs": 18991,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 22
+        },
+        {
+          "atMs": 19760,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 306.5489534046708
+        },
+        {
+          "atMs": 19951,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 14.444444444444457
+        },
+        {
+          "atMs": 20028,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 22.7
+        },
+        {
+          "atMs": 20028,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 25.2
+        },
+        {
+          "atMs": 20028,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 57
+        },
+        {
+          "atMs": 20029,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 100
+        },
+        {
+          "atMs": 20029,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 27.2
+        },
+        {
+          "atMs": 20029,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 5
+        },
+        {
+          "atMs": 20977,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 13.333333333333258
+        },
+        {
+          "atMs": 22134,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 14.444444444444457
+        },
+        {
+          "atMs": 23156,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 13.333333333333258
+        },
+        {
+          "atMs": 24312,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 14.444444444444457
+        },
+        {
+          "atMs": 25341,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 13.333333333333258
+        },
+        {
+          "atMs": 26111,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 66
+        },
+        {
+          "atMs": 26303,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 14.444444444444457
+        },
+        {
+          "atMs": 27327,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 13.333333333333258
+        },
+        {
+          "atMs": 28352,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 14.444444444444457
+        },
+        {
+          "atMs": 28991,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 14
+        },
+        {
+          "atMs": 29375,
+          "fromSampleControl": false,
+          "state": "value",
+          "value": 13.333333333333258
+        }
+      ]
+    },
+    "InfoOnlyDigital": {
+      "uuidAction": "b0b4f591-b64a-d291-58b965422631dc66",
+      "structureSection": {
+        "name": "InfoOnlyDigital sample",
+        "type": "InfoOnlyDigital",
+        "uuidAction": "b0b4f591-b64a-d291-58b965422631dc66",
+        "room": "db908729-ce91-53d0-4e240dca983eb86e",
+        "cat": "InfoOnlyDigital sample",
+        "defaultRating": 0,
+        "isFavorite": false,
+        "isSecured": false,
+        "defaultIcon": null,
+        "restrictions": 0,
+        "details": {
+          "jLockable": true,
+          "text": {
+            "off": "Offline",
+            "on": "Online"
+          },
+          "color": {
+            "off": "#FF0054",
+            "on": "#8DFF70"
+          }
+        },
+        "states": {
+          "jLocked": "7905b745-e124-7a11-c2c0757281c840ae",
+          "active": "b0b4f591-b64a-d291-58b965422631dc66"
+        }
+      },
+      "initialEvents": [
+        {
+          "state": "jLocked",
+          "text": ""
+        },
+        {
+          "state": "active",
+          "value": 1
+        }
+      ],
+      "liveEvents": [
+        {
+          "atMs": 3544,
+          "fromSampleControl": false,
+          "state": "active",
+          "value": 1
+        },
+        {
+          "atMs": 3996,
+          "fromSampleControl": false,
+          "state": "active",
+          "value": 0
+        },
+        {
+          "atMs": 33998,
+          "fromSampleControl": false,
+          "state": "active",
+          "value": 1
+        },
+        {
+          "atMs": 34516,
+          "fromSampleControl": false,
+          "state": "active",
+          "value": 0
+        },
+        {
+          "atMs": 64513,
+          "fromSampleControl": false,
+          "state": "active",
+          "value": 1
+        },
+        {
+          "atMs": 65031,
+          "fromSampleControl": false,
+          "state": "active",
+          "value": 0
+        },
+        {
+          "atMs": 95014,
+          "fromSampleControl": false,
+          "state": "active",
+          "value": 1
+        },
+        {
+          "atMs": 95528,
+          "fromSampleControl": false,
+          "state": "active",
+          "value": 0
+        }
+      ]
+    },
+    "Switch": {
+      "uuidAction": "22a37f41-af9d-b611-1ece50da77f66c16",
+      "structureSection": {
+        "name": "Switch sample",
+        "type": "Switch",
+        "uuidAction": "22a37f41-af9d-b611-1ece50da77f66c16",
+        "room": "0f335b29-b4b3-fd40-bf23d896d3f23523",
+        "cat": "Switch sample",
+        "defaultRating": 0,
+        "isFavorite": false,
+        "isSecured": false,
+        "defaultIcon": null,
+        "restrictions": 0,
+        "details": {
+          "jLockable": true
+        },
+        "states": {
+          "jLocked": "83356986-e7e4-ab21-8e8c6b83aff87262",
+          "active": "e7ae7be3-33af-c130-d8a1c9a29de266ff",
+          "lockedOn": "28c8768c-8fe9-eef3-8c70db348e5cf9ed"
+        }
+      },
+      "initialEvents": [
+        {
+          "state": "jLocked",
+          "text": ""
+        },
+        {
+          "state": "active",
+          "value": 1
+        },
+        {
+          "state": "lockedOn",
+          "value": 0
+        }
+      ],
+      "liveEvents": [
+        {
+          "atMs": 4572,
+          "fromSampleControl": false,
+          "state": "active",
+          "value": 0
+        },
+        {
+          "atMs": 35096,
+          "fromSampleControl": false,
+          "state": "active",
+          "value": 0
+        },
+        {
+          "atMs": 65545,
+          "fromSampleControl": false,
+          "state": "active",
+          "value": 0
+        },
+        {
+          "atMs": 96108,
+          "fromSampleControl": false,
+          "state": "active",
+          "value": 0
+        }
+      ]
+    },
+    "Pushbutton": {
+      "uuidAction": "2bea495a-e8be-0c3d-1cb495b7cd7d9257",
+      "structureSection": {
+        "name": "Pushbutton sample",
+        "type": "Pushbutton",
+        "uuidAction": "2bea495a-e8be-0c3d-1cb495b7cd7d9257",
+        "room": "02c7a653-caec-2a6a-995adfd1000afc5c",
+        "cat": "Pushbutton sample",
+        "defaultRating": 0,
+        "isFavorite": true,
+        "isSecured": false,
+        "defaultIcon": "Pushbutton sample",
+        "restrictions": 0,
+        "details": {
+          "jLockable": true
+        },
+        "states": {
+          "jLocked": "a7a15ce6-77d9-ed26-3ea8e0efc64f5cd6",
+          "active": "8181dcec-c34d-e829-e5b68a732d9473fb"
+        }
+      },
+      "initialEvents": [
+        {
+          "state": "jLocked",
+          "text": ""
+        },
+        {
+          "state": "active",
+          "value": 0
+        }
+      ],
+      "liveEvents": []
+    }
+  }
+}

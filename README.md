@@ -42,6 +42,10 @@ Install this plugin using the matterbridge web UI by typing `matterbridge-loxone
 
 > Don't forget to restart matterbridge afterwards.
 
+### Development checks
+
+Run `npm test` to execute the Vitest suite, `npm run test:watch` for watch mode, or `npm run test:coverage` to generate a coverage report in `coverage/vitest`. Coverage thresholds are not enforced while the test suite is being established. The tests run against anonymised Loxone samples in `vitest/fixtures/` and never connect to a Miniserver.
+
 ### Light commands
 
 On/off lights, dimmers, tunable-white lights, and RGBW lights forward accepted Matter state changes to Loxone. This includes toggle, timed on/off, off-with-effect, and global-scene recall. Dimmers and colour lights also support level move/step/stop commands, including their OnOff variants. RGBW lights support hue/saturation move and step commands; RGBW and tunable-white lights support colour-temperature move/step/stop commands.

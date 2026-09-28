@@ -22,7 +22,7 @@
 
 - HARD RULE: never invoke `tsc`, test runners, `oxlint`, or `oxfmt` directly via `npx`, `node node_modules/...`, or another ad hoc command. Use the matching scripts in [package.json](./package.json) or valid tasks in [tasks.json](./.vscode/tasks.json): `npm run build`, `npm run typecheck`, `npm run lint`, `npm run lint:fix`, `npm run format`, or `npm run format:check`.
 - Verify that a task's underlying script exists before running it. If there is no matching script or task, report the gap and ask before improvising a raw tool invocation.
-- This repository currently has no test framework, test scripts, or test suite. The `Test` task references an unavailable `test:coverage` script. Do not claim tests passed or install a framework without agreement; report the validation gap and use the available checks appropriate to the change.
+- Vitest is configured for TypeScript tests under `vitest/`. Use `npm test` for the suite (or `npm test -- vitest/<file>.test.ts` for one file) and `npm run test:coverage` for a coverage report; coverage thresholds are not set while the suite is being established. Device tests are built from anonymised Miniserver samples in `vitest/fixtures/`; see the testing standards for the layout.
 - Keep tests deterministic and simple. Prefer small data sets and straightforward setup.
 - Some tests are intentionally multi-step flows. State may persist across successive steps within a single test flow, but each test unit must remain isolated from other tests.
 - For validation, run the relevant full test file or the matching suite/task for the touched area rather than assuming arbitrary isolated single-test execution is reliable.
