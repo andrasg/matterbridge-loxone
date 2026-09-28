@@ -40,6 +40,10 @@
     "watch": "tsc --build tsconfig.build.json --watch",
     "pretypecheck": "npm run genGitInfo",
     "typecheck": "tsc --build tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "test:verbose": "vitest run --reporter verbose",
+    "test:coverage": "vitest run --coverage",
     "prelint": "npm run genGitInfo",
     "lint": "oxlint --disable-nested-config",
     "prelint:fix": "npm run genGitInfo",
@@ -58,10 +62,12 @@
   },
   "devDependencies": {
     "@types/node": "26.6.2",
+    "@vitest/coverage-v8": "5.0.1",
     "oxfmt": "0.68.0",
     "oxlint": "1.83.0",
     "oxlint-tsgolint": "7.0.2002",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "vitest": "5.0.1"
   },
   "engines": {
     "node": ">=24.0.0 <25.0.0 || >=26.0.0 <27.0.0"
