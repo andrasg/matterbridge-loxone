@@ -6,7 +6,8 @@ export function onOffValueConverter(event: LoxoneValueEvent | undefined): boolea
 }
 
 export function numberValueConverter(event: LoxoneValueEvent | undefined): number {
-  return event ? event.value * 100 : 0;
+  // Matter measurements are integers in hundredths; round away floating-point noise such as 19.9 * 100.
+  return event ? Math.round(event.value * 100) : 0;
 }
 
 export function booleanValueConverter(event: LoxoneValueEvent | undefined): boolean {
