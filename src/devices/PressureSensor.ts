@@ -6,7 +6,8 @@ import { PressureMeasurement } from 'matterbridge/matter/clusters';
 import type { DeviceHost } from './DeviceHost.js';
 import { type ValueOnlyStateNamesType, SingleDataPointSensor } from './SingleDataPointSensor.js';
 
-const minPressureHpa = -32768;
+// -32768 is the null value of Matter's nullable int16, so the lowest reportable pressure is -32767.
+const minPressureHpa = -32767;
 const maxPressureHpa = 32767;
 
 class PressureSensor extends SingleDataPointSensor<ValueOnlyStateNamesType> {
@@ -23,10 +24,10 @@ class PressureSensor extends SingleDataPointSensor<ValueOnlyStateNamesType> {
 
   /**
    * Encode hPa (mbar) as whole Matter pressure units (0.1 kPa).
-   * Missing or non-finite readings return zero; finite readings are rounded and clamped to int16.
+   * Missing or non-finite readings return zero; finite readings are rounded and clamped to the non-null int16 range.
    *
    * @param {LoxoneValueEvent | undefined} event Source reading in hPa (mbar).
-   * @returns {number} Integer pressure in the range -32768 to 32767.
+   * @returns {number} Integer pressure in the range -32767 to 32767.
    */
   override valueConverter(event: LoxoneValueEvent | undefined): number {
     const pressureHpa = event?.value;
