@@ -1,6 +1,6 @@
 {
   "name": "matterbridge-loxone",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "description": "Loxone Matterbridge plugin",
   "keywords": [
     "loxone",
@@ -40,6 +40,10 @@
     "watch": "tsc --build tsconfig.build.json --watch",
     "pretypecheck": "npm run genGitInfo",
     "typecheck": "tsc --build tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "test:verbose": "vitest run --reporter verbose",
+    "test:coverage": "vitest run --coverage",
     "prelint": "npm run genGitInfo",
     "lint": "oxlint --disable-nested-config",
     "prelint:fix": "npm run genGitInfo",
@@ -53,15 +57,17 @@
     "loxone-ts-api:update": "rm -rf node_modules/loxone-ts-api && npm i loxone-ts-api && sudo npm link matterbridge"
   },
   "dependencies": {
-    "loxone-ts-api": "^2.0.0",
+    "loxone-ts-api": "^2.1.0",
     "node-persist-manager": "^2.0.2"
   },
   "devDependencies": {
-    "@types/node": "26.1.1",
-    "oxfmt": "0.60.0",
-    "oxlint": "1.75.0",
-    "oxlint-tsgolint": "7.0.2001",
-    "typescript": "7.0.2"
+    "@types/node": "26.6.2",
+    "@vitest/coverage-v8": "5.0.1",
+    "oxfmt": "0.68.0",
+    "oxlint": "1.83.0",
+    "oxlint-tsgolint": "7.0.2002",
+    "typescript": "7.0.2",
+    "vitest": "5.0.1"
   },
   "engines": {
     "node": ">=24.0.0 <25.0.0 || >=26.0.0 <27.0.0"

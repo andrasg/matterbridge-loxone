@@ -1,24 +1,30 @@
-import {
-  bridgedNode,
-  powerSource,
-  windowCovering,
-  type MatterbridgeEndpoint,
-  type CommandHandlerPayload,
-} from "matterbridge";
-import type { DeviceHost } from "./DeviceHost.js";
-import { WindowCovering } from "matterbridge/matter/clusters";
-import { LoxoneDevice } from "./LoxoneDevice.js";
-import type LoxoneTextEvent from "loxone-ts-api/dist/LoxoneEvents/LoxoneTextEvent.js";
-import LoxoneValueEvent from "loxone-ts-api/dist/LoxoneEvents/LoxoneValueEvent.js";
-import type Control from "loxone-ts-api/dist/Structure/Control.js";
+import type LoxoneTextEvent from 'loxone-ts-api/dist/LoxoneEvents/LoxoneTextEvent.js';
+import LoxoneValueEvent from 'loxone-ts-api/dist/LoxoneEvents/LoxoneValueEvent.js';
+import type Control from 'loxone-ts-api/dist/Structure/Control.js';
+import { bridgedNode, powerSource, windowCovering, type MatterbridgeEndpoint, type CommandHandlerPayload } from 'matterbridge';
+import { WindowCovering } from 'matterbridge/matter/clusters';
 
-const STATE_NAMES = ["up", "down", "position", "targetPosition"] as const;
+import type { DeviceHost } from './DeviceHost.js';
+import { LoxoneDevice } from './LoxoneDevice.js';
+
+/**
+ * Converts a Loxone position (0 = open, 1 = closed) to the integer Matter lift position in hundredths of a percent.
+ *
+ * @param {number} position The Loxone position.
+ * @returns {number} The Matter lift position, 0-10000 for positions in range.
+ */
+function toLiftPercent100ths(position: number): number {
+  return Math.round(position * 10000);
+}
+
+const STATE_NAMES = ['up', 'down', 'position', 'targetPosition'] as const;
 type StateNameType = (typeof STATE_NAMES)[number];
 
 class WindowShade extends LoxoneDevice<StateNameType> {
   public Endpoint: MatterbridgeEndpoint;
 
-  private operationalStatus: WindowCovering.MovementStatus = WindowCovering.MovementStatus.Stopped;
+  private isMovingUp: boolean;
+  private isMovingDown: boolean;
   private currentPosition = 0;
   private targetPosition = 0;
   private updatePending = false;
@@ -29,57 +35,54 @@ class WindowShade extends LoxoneDevice<StateNameType> {
       host,
       [windowCovering, bridgedNode, powerSource],
       STATE_NAMES,
-      "window covering",
-      `${WindowShade.name}_${control.structureSection.uuidAction.replace(/-/g, "_")}`,
+      'window covering',
+      `${WindowShade.name}_${control.structureSection.uuidAction.replace(/-/g, '_')}`,
     );
 
-    const latestValueEvent = this.getLatestValueEvent("position");
-    this.currentPosition = latestValueEvent ? latestValueEvent.value * 10000 : 0;
+    const latestValueEvent = this.getLatestValueEvent('position');
+    this.currentPosition = latestValueEvent ? toLiftPercent100ths(latestValueEvent.value) : 0;
+    this.isMovingUp = this.getLatestValueEvent('up').value === 1;
+    this.isMovingDown = this.getLatestValueEvent('down').value === 1;
 
-    this.Endpoint = this.createDefaultEndpoint().createDefaultWindowCoveringClusterServer(
-      this.currentPosition,
-    );
+    this.Endpoint = this.createDefaultEndpoint().createDefaultWindowCoveringClusterServer(this.currentPosition);
 
-    this.addLoxoneCommandHandler("stopMotion", () => {
-      return "stop";
+    this.addLoxoneCommandHandler('stopMotion', () => {
+      return 'stop';
     });
-    this.addLoxoneCommandHandler("downOrClose", () => {
-      return "FullDown";
+    this.addLoxoneCommandHandler('downOrClose', () => {
+      return 'FullDown';
     });
-    this.addLoxoneCommandHandler("upOrOpen", () => {
-      return "FullUp";
+    this.addLoxoneCommandHandler('upOrOpen', () => {
+      return 'FullUp';
     });
-    this.addLoxoneCommandHandler(
-      "goToLiftPercentage",
-      (data: CommandHandlerPayload<"goToLiftPercentage">) => {
-        const targetNumber = Math.round(data.request.liftPercent100thsValue / 100);
-        let loxoneCommand;
-        if (targetNumber < 1) {
-          loxoneCommand = "FullUp";
-        } else if (targetNumber > 99) {
-          loxoneCommand = "FullDown";
-        } else {
-          loxoneCommand = `manualPosition/${targetNumber}`;
-        }
-        return loxoneCommand;
-      },
-    );
+    this.addLoxoneCommandHandler('goToLiftPercentage', (data: CommandHandlerPayload<'goToLiftPercentage'>) => {
+      const targetNumber = Math.round(data.request.liftPercent100thsValue / 100);
+      let loxoneCommand;
+      if (targetNumber < 1) {
+        loxoneCommand = 'FullUp';
+      } else if (targetNumber > 99) {
+        loxoneCommand = 'FullDown';
+      } else {
+        loxoneCommand = `manualPosition/${targetNumber}`;
+      }
+      return loxoneCommand;
+    });
   }
 
   override async handleLoxoneDeviceEvent(event: LoxoneValueEvent | LoxoneTextEvent): Promise<void> {
     if (!(event instanceof LoxoneValueEvent)) return;
 
     switch (this.stateNameOf(event)) {
-      case "up":
+      case 'up':
         this.handleUpwardMovement(event);
         break;
-      case "down":
+      case 'down':
         this.handleDownwardMovement(event);
         break;
-      case "position":
+      case 'position':
         await this.handlePositionUpdate(event);
         break;
-      case "targetPosition":
+      case 'targetPosition':
         this.handleTargetPositionUpdate(event);
         break;
       default:
@@ -88,44 +91,34 @@ class WindowShade extends LoxoneDevice<StateNameType> {
   }
 
   private handleTargetPositionUpdate(event: LoxoneValueEvent): void {
-    this.targetPosition = event.value * 10000;
+    this.targetPosition = toLiftPercent100ths(event.value);
     this.Endpoint.log.info(`Target position: ${this.targetPosition}`);
     // not updating Matter status, as it will be updated by the up/down event;
   }
 
   private async handlePositionUpdate(event: LoxoneValueEvent): Promise<void> {
-    this.currentPosition = event.value * 10000;
+    this.currentPosition = toLiftPercent100ths(event.value);
     this.Endpoint.log.info(`Current position: ${this.currentPosition}`);
-    await this.Endpoint.updateAttribute(
-      WindowCovering.id,
-      "currentPositionLiftPercent100ths",
-      this.currentPosition,
-      this.Endpoint.log,
-    );
+    await this.Endpoint.updateAttribute(WindowCovering.id, 'currentPositionLiftPercent100ths', this.currentPosition, this.Endpoint.log);
   }
 
   private handleDownwardMovement(event: LoxoneValueEvent): void {
-    if (event.value === 1) {
-      this.Endpoint.log.info(`Moving up`);
-      this.operationalStatus = WindowCovering.MovementStatus.Closing;
-      this.handleMovementActionWithDelay();
-    } else {
-      this.Endpoint.log.info(`Stopping`);
-      this.operationalStatus = WindowCovering.MovementStatus.Stopped;
-      this.handleMovementActionWithDelay();
-    }
+    this.isMovingDown = event.value === 1;
+    this.handleMovementActionWithDelay();
   }
 
   private handleUpwardMovement(event: LoxoneValueEvent): void {
-    if (event.value === 1) {
-      this.Endpoint.log.info(`Moving up`);
-      this.operationalStatus = WindowCovering.MovementStatus.Opening;
-      this.handleMovementActionWithDelay();
-    } else {
-      this.Endpoint.log.info(`Stopping`);
-      this.operationalStatus = WindowCovering.MovementStatus.Stopped;
-      this.handleMovementActionWithDelay();
-    }
+    this.isMovingUp = event.value === 1;
+    this.handleMovementActionWithDelay();
+  }
+
+  /**
+   * Derives movement from both direction flags; conflicting or inactive flags report stopped.
+   * @returns {WindowCovering.MovementStatus} The current lift movement status.
+   */
+  private get operationalStatus(): WindowCovering.MovementStatus {
+    if (this.isMovingUp === this.isMovingDown) return WindowCovering.MovementStatus.Stopped;
+    return this.isMovingUp ? WindowCovering.MovementStatus.Opening : WindowCovering.MovementStatus.Closing;
   }
 
   handleMovementActionWithDelay(): void {
@@ -139,23 +132,16 @@ class WindowShade extends LoxoneDevice<StateNameType> {
   }
 
   private async updateMovementStatusWithDelay(): Promise<void> {
-    this.Endpoint.log.info(
-      `Updating operational status: ${this.operationalStatus}, target: ${this.targetPosition}`,
-    );
+    this.Endpoint.log.info(`Updating operational status: ${this.operationalStatus}, target: ${this.targetPosition}`);
 
+    await this.Endpoint.updateAttribute(WindowCovering.id, 'targetPositionLiftPercent100ths', this.targetPosition, this.Endpoint.log);
     await this.Endpoint.updateAttribute(
       WindowCovering.id,
-      "targetPositionLiftPercent100ths",
-      this.targetPosition,
-      this.Endpoint.log,
-    );
-    await this.Endpoint.updateAttribute(
-      WindowCovering.id,
-      "operationalStatus",
+      'operationalStatus',
       {
         global: this.operationalStatus,
         lift: this.operationalStatus,
-        tilt: this.operationalStatus,
+        tilt: WindowCovering.MovementStatus.Stopped,
       },
       this.Endpoint.log,
     );
@@ -163,54 +149,36 @@ class WindowShade extends LoxoneDevice<StateNameType> {
   }
 
   private async updateAttributesFromInternalState(): Promise<void> {
+    await this.Endpoint.updateAttribute(WindowCovering.id, 'currentPositionLiftPercent100ths', this.currentPosition, this.Endpoint.log);
+    await this.Endpoint.updateAttribute(WindowCovering.id, 'targetPositionLiftPercent100ths', this.targetPosition, this.Endpoint.log);
     await this.Endpoint.updateAttribute(
       WindowCovering.id,
-      "currentPositionLiftPercent100ths",
-      this.currentPosition,
-      this.Endpoint.log,
-    );
-    await this.Endpoint.updateAttribute(
-      WindowCovering.id,
-      "targetPositionLiftPercent100ths",
-      this.targetPosition,
-      this.Endpoint.log,
-    );
-    await this.Endpoint.updateAttribute(
-      WindowCovering.id,
-      "operationalStatus",
+      'operationalStatus',
       {
         global: this.operationalStatus,
         lift: this.operationalStatus,
-        tilt: this.operationalStatus,
+        tilt: WindowCovering.MovementStatus.Stopped,
       },
       this.Endpoint.log,
     );
   }
 
   override async populateInitialState(): Promise<void> {
-    const latestPositionValueEvent = this.getLatestValueEvent("position");
-    const latestTargetPositionValueEvent = this.getLatestValueEvent("targetPosition");
-    const latestUpValueEvent = this.getLatestValueEvent("up");
-    const latestDownValueEvent = this.getLatestValueEvent("down");
+    const latestPositionValueEvent = this.getLatestValueEvent('position');
+    const latestTargetPositionValueEvent = this.getLatestValueEvent('targetPosition');
+    const latestUpValueEvent = this.getLatestValueEvent('up');
+    const latestDownValueEvent = this.getLatestValueEvent('down');
 
-    this.currentPosition = latestPositionValueEvent.value * 10000;
-    this.targetPosition = latestTargetPositionValueEvent.value * 10000;
-    if (latestUpValueEvent.value === 0 && latestDownValueEvent.value === 0) {
-      this.operationalStatus = WindowCovering.MovementStatus.Stopped;
-    } else if (latestUpValueEvent.value === 1) {
-      this.operationalStatus = WindowCovering.MovementStatus.Opening;
-    } else if (latestDownValueEvent.value === 1) {
-      this.operationalStatus = WindowCovering.MovementStatus.Closing;
-    } else {
-      this.Endpoint.log.warn(`Invalid operational status for ${this.longname}`);
-      this.operationalStatus = WindowCovering.MovementStatus.Stopped;
-    }
+    this.currentPosition = toLiftPercent100ths(latestPositionValueEvent.value);
+    this.targetPosition = toLiftPercent100ths(latestTargetPositionValueEvent.value);
+    this.isMovingUp = latestUpValueEvent.value === 1;
+    this.isMovingDown = latestDownValueEvent.value === 1;
 
     await this.updateAttributesFromInternalState();
   }
 
   static override typeNames(): string[] {
-    return ["shade", "windowshade", "shading"];
+    return ['shade', 'windowshade', 'shading'];
   }
 }
 
