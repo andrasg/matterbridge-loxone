@@ -1,4 +1,4 @@
-# Matterbridge Agents Instructions (v.1.0.12)
+# Matterbridge Agents Instructions (v.1.0.13)
 
 ## Git — HARD RULES (non-negotiable)
 
@@ -31,7 +31,7 @@ Without authorization, or when in doubt about whether authorization is required,
 - Keep changes minimal and scoped to the request. Avoid unrelated refactors or broad cleanup.
 - Do not modify production code only to make a test pass. If a failing test points to a likely source issue, explain the issue and change behavior only when required by the task.
 - Preserve cross-platform behavior. Changes must work on Windows, macOS, and Linux, especially for paths, shell commands, environment variables, and networking behavior.
-- Maintain compatibility with the supported Node.js versions in this repository: 22.13, 24 and 26.
+- Maintain compatibility with the supported Node.js versions in this repository: 24 and 26.
 
 ## Context And Reading
 
@@ -70,7 +70,8 @@ For task-specific guidance, read relevant files in [.agents/rules](./.agents/rul
 - `.agents/rules/testing.instructions.md` for testing and validation expectations;
 - `.agents/rules/matterbridge.instructions.md` for guidance on creating and registering Matterbridge endpoints in a plugin;
 - `.agents/rules/plugin-frontend.instructions.md` for guidance on plugin frontend SPAs and custom REST APIs;
-- `.agents/rules/chip-tests.instructions.md` for guidance on the CHIP conformance test harness.
+- `.agents/rules/chip-tests.instructions.md` for guidance on the CHIP conformance test harness;
+- `.agents/rules/loxone-api.instructions.md` for Loxone API documentation, `loxone-ts-api` structure access and live testbench credentials.
 
 The following workflows are available as skills in [.agents/skills](./.agents/skills/), discovered automatically and invocable with `$<name>` (Codex), `@<name>` (Bionic / LM Studio) or `/<name>` (Claude Code, Copilot, Gemini / Antigravity):
 

@@ -1,4 +1,4 @@
-# Shared agent instructions (v.1.0.6)
+# Shared agent instructions (v.1.0.7)
 
 This folder is the **single source of truth** for the instructions given to every coding agent used on this
 repository — OpenAI Codex, Claude Code, GitHub Copilot, Google Gemini / Antigravity and Bionic / LM Studio. Each agent reads the same documents through its
@@ -25,6 +25,7 @@ Reference documents. They are not loaded all the time — an agent opens the one
 | `rules/matterbridge.instructions.md`    | Creating endpoints and using the single-class devices |
 | `rules/plugin-frontend.instructions.md` | Serving a plugin's own frontend SPA and REST API      |
 | `rules/chip-tests.instructions.md`      | The CHIP conformance test harness                     |
+| `rules/loxone-api.instructions.md`      | Loxone API docs, structure access and testbenches     |
 
 Each starts with YAML frontmatter holding a human-readable `name` and a `description` that ends with the file's version:
 

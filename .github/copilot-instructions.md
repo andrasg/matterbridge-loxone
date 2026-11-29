@@ -1,4 +1,4 @@
-# Matterbridge Workspace Instructions (v.1.0.7)
+# Matterbridge Workspace Instructions (v.1.0.8)
 
 Apply the [shared agent instructions](../AGENTS.md) to all work in this repository. VS Code also loads that file on its own (`chat.useAgentsMdFile`), so this link is a fallback for clients that do not. It is the single source for the shared instructions — do not duplicate any of it here, edit AGENTS.md instead.
 
@@ -9,4 +9,4 @@ Apply the [shared agent instructions](../AGENTS.md) to all work in this reposito
 
 ## Upstream Reference
 
-Adapted from the [example plugin instructions](https://github.com/Luligu/matterbridge-example-dynamic-platform/tree/8bf59991628a71e37c441e86a7a91372fe3bc778) on 2026-09-27: agent guidance v.1.0.3, endpoint guide v.1.0.2, testing standards v.1.0.5, and context-check skill v.1.0.0. Keep local paths, supported Node.js versions, and available scripts authoritative when incorporating later upstream changes.
+Adapted from the [example plugin instructions](https://github.com/Luligu/matterbridge-example-dynamic-platform). When working on agent guidance, check whether upstream has newer versions of the agent guidance, endpoint guide, testing standards, or context-check skill than the local copies. Keep local paths, supported Node.js versions, and available scripts authoritative when incorporating later upstream changes.
