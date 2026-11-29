@@ -16,8 +16,9 @@ import LoxoneTextEvent from "loxone-ts-api/dist/LoxoneEvents/LoxoneTextEvent.js"
 import type Control from "loxone-ts-api/dist/Structure/Control.js";
 import type State from "loxone-ts-api/dist/Structure/State.js";
 import type { LoxoneEvent } from "loxone-ts-api/dist/LoxoneEvents/LoxoneEvent.js";
+import { EnergyMeter } from "./EnergyMeter.js";
 
-export const BASE_STATE_NAMES = ["battery"] as const;
+export const BASE_STATE_NAMES = ["battery", "meterActual", "meterTotal", "meterTotalNeg"] as const;
 export type BaseStateNameType = (typeof BASE_STATE_NAMES)[number];
 
 export type AdditionalConfig = Record<string, string>;
@@ -67,6 +68,7 @@ abstract class LoxoneDevice<T extends string = string> {
   public deviceTypeDefinitions: AtLeastOne<DeviceTypeDefinition>;
   public uniqueStorageKey: string;
   private batteryUUID: string | undefined;
+  private energyMeter: EnergyMeter | undefined;
   public statesByName: Map<T | BaseStateNameType, State> = new Map<T | BaseStateNameType, State>();
 
   constructor(
@@ -168,12 +170,28 @@ abstract class LoxoneDevice<T extends string = string> {
         `Battery percentage for ${this.longname} is outside 0-100 or non-finite; clamping to ${batteryLevelInfo.batteryPercent}`,
       );
     }
+
     this.Endpoint.createDefaultPowerSourceReplaceableBatteryClusterServer(
       batteryLevelInfo.batteryPercent,
       batteryLevelInfo.batteryStatus,
     );
 
     // for chaining
+    return this;
+  }
+
+  /**
+   * Adds read-only electrical measurement from a Loxone Meter control to this device's own endpoint. Call before the endpoint is registered.
+   * @param {Control} meterControl The metering control to watch.
+   * @returns {LoxoneDevice} For chaining.
+   */
+  public WithEnergyMeter(meterControl: Control): LoxoneDevice {
+    const meter = new EnergyMeter(this.Endpoint, meterControl);
+    const meterStateNames = { actual: "meterActual", total: "meterTotal", totalNeg: "meterTotalNeg" } as const;
+    for (const [name, state] of meter.states) {
+      this.statesByName.set(meterStateNames[name], state);
+    }
+    this.energyMeter = meter;
     return this;
   }
 
@@ -257,6 +275,14 @@ abstract class LoxoneDevice<T extends string = string> {
     // handle battery events
     if (event instanceof LoxoneValueEvent && event.uuid.stringValue === this.batteryUUID) {
       await this.handleBatteryEvent(event);
+      return;
+    }
+    if (this.energyMeter?.watches(event.uuid.stringValue)) {
+      if (event instanceof LoxoneValueEvent) {
+        await this.energyMeter.handleEvent(event);
+      } else {
+        this.Endpoint.log.warn(`Ignoring non-numeric energy meter event for ${this.longname}`);
+      }
       return;
     }
 
@@ -347,6 +373,7 @@ abstract class LoxoneDevice<T extends string = string> {
   }
 
   public async restoreState(): Promise<void> {
+    await this.energyMeter?.restoreState();
     if (this.batteryUUID !== undefined) {
       this.Endpoint.log.debug(`Restoring battery state`);
       const batteryState = this.statesByName.get("battery");

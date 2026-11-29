@@ -4,7 +4,7 @@ import LoxoneValueEvent from 'loxone-ts-api/dist/LoxoneEvents/LoxoneValueEvent.j
 import type TextMessage from 'loxone-ts-api/dist/WebSocketMessages/TextMessage.js';
 import type { PlatformMatterbridge } from 'matterbridge';
 import { LogLevel } from 'matterbridge/logger';
-import { OnOff, PowerSource, TemperatureMeasurement } from 'matterbridge/matter/clusters';
+import { ElectricalEnergyMeasurement, ElectricalPowerMeasurement, OnOff, PowerSource, TemperatureMeasurement } from 'matterbridge/matter/clusters';
 import {
   addMatterbridge,
   createServerNode,
@@ -20,7 +20,7 @@ import {
 import initializePlugin from '../src/index.js';
 import { LoxonePlatform } from '../src/LoxonePlatform.js';
 import type { LoxonePlatformConfig } from '../src/LoxonePlatformConfig.js';
-import { buildControl, createEvent, createStandaloneState, loadSample } from './helpers/loxoneFixtures.js';
+import { buildControl, buildMeterControl, createEvent, createStandaloneState, loadSample } from './helpers/loxoneFixtures.js';
 
 const switchUuid = loadSample('Switch').uuidAction;
 const dimmerUuid = loadSample('LightControllerV2/Dimmer').uuidAction;
@@ -119,10 +119,11 @@ describe('LoxonePlatform', () => {
     const dimmerControl = buildControl('LightControllerV2/Dimmer');
     const radioControl = buildControl('Radio');
     const analogControl = buildControl('InfoOnlyAnalog');
+    const meterControl = buildMeterControl();
     const batteryState = createStandaloneState(batteryUuid, 'battery', analogControl, 90);
 
     const config = createConfig([
-      `${switchUuid},switch`,
+      `${switchUuid},switch,meter=${meterControl.uuidAction}`,
       `${dimmerUuid},lightoutput`,
       `${radioUuid},Radio,outputId=8,junk`,
       `${analogUuid},temperature,battery=${batteryUuid}`,
@@ -138,7 +139,7 @@ describe('LoxonePlatform', () => {
       addMatterbridge(platform);
 
       const client = platform.loxoneClient;
-      for (const control of [switchControl, dimmerControl, radioControl, analogControl]) {
+      for (const control of [switchControl, dimmerControl, radioControl, analogControl, meterControl]) {
         client.controls.set(control.uuidAction, control);
         for (const state of control.states.values()) client.states.set(state.uuid.stringValue, state);
       }
@@ -185,6 +186,9 @@ describe('LoxonePlatform', () => {
       expect(temperature.getAttribute(TemperatureMeasurement, 'measuredValue')).toBe(2800);
       expect(temperature.getAttribute(PowerSource, 'batPercentRemaining')).toBe(180);
       expect(platform.initialUpdateEvents).toEqual([]);
+      const sensor = platform.getDevices()[0];
+      expect(sensor.getAttribute(ElectricalPowerMeasurement, 'activePower')).toBe(625_000);
+      expect(sensor.getAttribute(ElectricalEnergyMeasurement, 'cumulativeEnergyImported')).toEqual({ energy: 12_300_000 });
 
       await platform.handleLoxoneEvent(createEvent(batteryState, 50));
       expect(platform.initialUpdateEvents).toEqual([]);
@@ -208,7 +212,21 @@ describe('LoxonePlatform', () => {
       expect(temperature.getAttribute(PowerSource, 'batChargeLevel')).toBe(PowerSource.BatChargeLevel.Warning);
       expect(temperature.getAttribute(TemperatureMeasurement, 'measuredValue')).toBe(2150);
 
+      const actualState = meterControl.statesByName.get('actual');
+      const totalState = meterControl.statesByName.get('total');
+      if (!actualState || !totalState) throw new Error('Meter states missing');
+      await platform.handleLoxoneEvent(createEvent(actualState, 0.42));
+      await platform.handleLoxoneEvent(createEvent(totalState, 13.125));
+      const sensor = switchEndpoint;
+      expect(sensor.getAttribute(ElectricalPowerMeasurement, 'activePower')).toBe(420_000);
+      expect(sensor.getAttribute(ElectricalEnergyMeasurement, 'cumulativeEnergyImported')).toEqual({ energy: 13_125_000 });
+      expect(switchEndpoint.getAttribute(OnOff, 'onOff')).toBe(false);
+
       expect(platform.loxoneClient.control).not.toHaveBeenCalled();
+    });
+
+    test('rejects an unknown meter UUID instead of exposing an unmetered device', async () => {
+      await expect(platform['createDevice'](`${switchUuid},switch,meter=${unknownUuid}`)).rejects.toThrow(`Loxone meter UUID '${unknownUuid}' not found`);
     });
 
     test('ignores events for unwatched states and logs device errors', async () => {

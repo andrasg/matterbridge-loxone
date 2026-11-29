@@ -125,6 +125,11 @@ Optional settings are in the format of `key=value` and are separated by a comma.
 Additionally, all devices support specifying remaining battery %, by adding a `battery` setting to the optional settings:
 `battery=<batterystatusUUID>`.
 
+To attach electrical metering to a device, add `meter=<Meter control UUID>` to its optional settings, for example
+`<switch UUID>,switch,meter=<meter UUID>`. The referenced Loxone control must be a `Meter` with initial numeric `actual` and `total` states. Its `actualFormat` must use W or kW and its `totalFormat` must use Wh or kWh; other meter types or unsupported units are rejected with a logged device creation error. A `totalNeg` state, when present, provides exported energy.
+
+The plugin adds read-only Matter electrical measurement (the ElectricalSensor device type with power topology, power measurement and energy measurement clusters) to the configured device's own endpoint, not to a separate child endpoint: `actual` becomes active power (mW), `total` becomes cumulative imported energy (mWh), and `totalNeg` becomes cumulative exported energy (mWh). For example, `0.625 kW` is `625000 mW`, and `12.3 kWh` is `12300000 mWh`. The main device retains its existing switch or outlet behavior. Meter state updates are watched alongside its other states, restored on configure, and never sent back as Loxone commands. Whether a controller displays power or energy depends on its Matter support.
+
 > Don't forget to restart matterbridge after making a configuration change
 
 #### Examples:

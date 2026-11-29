@@ -172,6 +172,25 @@ export function createStandaloneState(uuid: string, name: string, parentControl:
   return state;
 }
 
+/**
+ * Builds a small electrical Meter control with the units observed on the Miniserver.
+ *
+ * @param {Record<string, number>} values Initial actual, total and optional totalNeg readings.
+ * @param {string} actualFormat Loxone power display format.
+ * @param {string} totalFormat Loxone energy display format.
+ * @returns {Control} A typed Meter with value states.
+ */
+export function buildMeterControl(values: Record<string, number> = { actual: 0.625, total: 12.3 }, actualFormat = '%.3fkW', totalFormat = '%.1fkWh'): Control {
+  const uuid = '0f000000-0000-0001-ffff000000000001';
+  const control = new Control(uuid, { type: 'Meter', name: 'Meter sample', uuidAction: uuid, details: { actualFormat, totalFormat }, states: {} }, buildControl('Switch').room);
+  for (const [name, value] of Object.entries(values)) {
+    const stateUuid = `0f000000-0000-0001-ffff00000000000${name === 'actual' ? '2' : name === 'total' ? '3' : '4'}`;
+    const state = createStandaloneState(stateUuid, name, control, value);
+    control.addState(state);
+  }
+  return control;
+}
+
 /** A device that handles Loxone update events, as the platform dispatches them. */
 export interface LoxoneEventTarget {
   handleUpdateEvent(event: LoxoneValueEvent | LoxoneTextEvent): Promise<void>;

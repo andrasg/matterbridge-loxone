@@ -243,6 +243,13 @@ export class LoxonePlatform extends MatterbridgeDynamicPlatform implements Devic
       device.WithWiredPower();
     }
 
+    const meterUUID = additionalConfig['meter'];
+    if (meterUUID !== undefined) {
+      const meter = this.loxoneClient.controls.get(meterUUID);
+      if (!meter) throw new Error(`Loxone meter UUID '${meterUUID}' not found in structure file`);
+      device.WithEnergyMeter(meter);
+    }
+
     // pick up states that are related to the device
     for (const deviceState of device.statesByName.values()) {
       // filter loxoneClient event emitting by only relevant UUIDs
