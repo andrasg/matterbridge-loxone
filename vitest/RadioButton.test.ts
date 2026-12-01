@@ -1,4 +1,4 @@
-import type Control from 'loxone-ts-api/dist/Structure/Control.js';
+import type { Control } from 'loxone-ts-api/structure';
 import { OnOff } from 'matterbridge/matter/clusters';
 
 import { RadioButton } from '../src/devices/RadioButton.js';

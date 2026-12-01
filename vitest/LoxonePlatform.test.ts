@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 
-import LoxoneValueEvent from 'loxone-ts-api/dist/LoxoneEvents/LoxoneValueEvent.js';
-import type TextMessage from 'loxone-ts-api/dist/WebSocketMessages/TextMessage.js';
+import { LoxoneValueEvent } from 'loxone-ts-api/events';
+import type { TextMessage } from 'loxone-ts-api/messages';
 import type { PlatformMatterbridge } from 'matterbridge';
 import { LogLevel } from 'matterbridge/logger';
 import { OnOff, PowerSource, TemperatureMeasurement } from 'matterbridge/matter/clusters';

@@ -2,12 +2,9 @@
 
 import { readFileSync } from 'node:fs';
 
-import LoxoneTextEvent from 'loxone-ts-api/dist/LoxoneEvents/LoxoneTextEvent.js';
-import LoxoneValueEvent from 'loxone-ts-api/dist/LoxoneEvents/LoxoneValueEvent.js';
-import Control from 'loxone-ts-api/dist/Structure/Control.js';
-import Room from 'loxone-ts-api/dist/Structure/Room.js';
-import State from 'loxone-ts-api/dist/Structure/State.js';
-import UUID from 'loxone-ts-api/dist/WebSocketMessages/UUID.js';
+import { LoxoneTextEvent, LoxoneValueEvent } from 'loxone-ts-api/events';
+import { UUID } from 'loxone-ts-api/messages';
+import { Control, Room, State, type StructureFileControl } from 'loxone-ts-api/structure';
 
 /** A state value captured from the Miniserver. Value states carry `value`, text states carry `text`. */
 export interface SampleEvent {
@@ -27,10 +24,8 @@ export interface LiveSampleEvent extends SampleEvent {
 /** One anonymised control captured from the Miniserver testbench. */
 export interface LoxoneSample {
   uuidAction: string;
-  // oxlint-disable-next-line typescript/no-explicit-any
-  structureSection: Record<string, any>;
-  // oxlint-disable-next-line typescript/no-explicit-any
-  parentStructureSection?: Record<string, any>;
+  structureSection: StructureFileControl;
+  parentStructureSection?: StructureFileControl;
   initialEvents: SampleEvent[];
   liveEvents: LiveSampleEvent[];
 }
@@ -56,8 +51,7 @@ export interface BuildControlOptions {
   /** Replaces the initial value or text of the named states. */
   states?: Record<string, number | string>;
   /** Shallow-merged into `structureSection.details`. */
-  // oxlint-disable-next-line typescript/no-explicit-any
-  details?: Record<string, any>;
+  details?: Record<string, unknown>;
   /** Removes the named states from the control entirely. */
   omitStates?: string[];
   /** Leaves the named states without a latest event. */
@@ -80,7 +74,23 @@ export function loadSample(key: SampleKey): LoxoneSample {
 }
 
 /**
- * Creates a value event for a state, enriched the same way `LoxoneClient` enriches parsed events.
+ * Writes a UUID into an event table entry in the byte order the Miniserver sends it.
+ *
+ * @param {Buffer} buffer The event table entry, the UUID is its first 16 bytes.
+ * @param {UUID} uuid The UUID.
+ * @returns {Buffer} The buffer.
+ */
+function writeUuid(buffer: Buffer, uuid: UUID): Buffer {
+  const [data1, data2, data3, data4] = uuid.stringValue.split('-');
+  buffer.writeUInt32LE(Number.parseInt(data1, 16), 0);
+  buffer.writeUInt16LE(Number.parseInt(data2, 16), 4);
+  buffer.writeUInt16LE(Number.parseInt(data3, 16), 6);
+  Buffer.from(data4, 'hex').copy(buffer, 8);
+  return buffer;
+}
+
+/**
+ * Creates a value event for a state, resolved the same way `LoxoneClient` resolves parsed events.
  *
  * @param {State} state The state the event belongs to.
  * @param {number} value The event value.
@@ -89,15 +99,11 @@ export function loadSample(key: SampleKey): LoxoneSample {
 export function createValueEvent(state: State, value: number): LoxoneValueEvent {
   const buffer = Buffer.alloc(24);
   buffer.writeDoubleLE(value, 16);
-  const event = new LoxoneValueEvent(buffer, 0);
-  event.uuid = state.uuid;
-  event.state = state;
-  event.isEnriched = true;
-  return event;
+  return new LoxoneValueEvent(writeUuid(buffer, state.uuid), 0, () => state);
 }
 
 /**
- * Creates a text event for a state, enriched the same way `LoxoneClient` enriches parsed events.
+ * Creates a text event for a state, resolved the same way `LoxoneClient` resolves parsed events.
  *
  * @param {State} state The state the event belongs to.
  * @param {string} text The event text.
@@ -108,11 +114,7 @@ export function createTextEvent(state: State, text: string): LoxoneTextEvent {
   const buffer = Buffer.alloc(36 + encoded.length);
   buffer.writeUInt32LE(encoded.length, 32);
   encoded.copy(buffer, 36);
-  const event = new LoxoneTextEvent(buffer, 0);
-  event.uuid = state.uuid;
-  event.state = state;
-  event.isEnriched = true;
-  return event;
+  return new LoxoneTextEvent(writeUuid(buffer, state.uuid), 0, () => state);
 }
 
 /**
@@ -146,9 +148,8 @@ export function buildControl(key: SampleKey, options: BuildControlOptions = {}):
   for (const event of sample.initialEvents) initialValues.set(event.state, event.value ?? event.text ?? '');
   for (const [name, value] of Object.entries(options.states ?? {})) initialValues.set(name, value);
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  for (const [name, uuid] of Object.entries(section.states as Record<string, string>)) {
-    if (options.omitStates?.includes(name)) continue;
+  for (const [name, uuid] of Object.entries(section.states ?? {})) {
+    if (typeof uuid !== 'string' || options.omitStates?.includes(name)) continue;
     const state = new State(UUID.fromString(uuid), name, control);
     control.addState(state);
     const value = initialValues.get(name);

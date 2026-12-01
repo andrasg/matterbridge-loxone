@@ -1,4 +1,4 @@
-import type LoxoneValueEvent from 'loxone-ts-api/dist/LoxoneEvents/LoxoneValueEvent.js';
+import type { LoxoneValueEvent } from 'loxone-ts-api/events';
 import { PowerSource, SmokeCoAlarm, Thermostat } from 'matterbridge/matter/clusters';
 
 import { BatteryLevelInfo } from '../src/data/BatteryLevelInfo.js';

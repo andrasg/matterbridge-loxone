@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import type State from 'loxone-ts-api/dist/Structure/State.js';
+import type { State } from 'loxone-ts-api/structure';
 import { invokeSubscribeHandler } from 'matterbridge';
 import { BridgedDeviceBasicInformation, Identify, OnOff, PowerSource } from 'matterbridge/matter/clusters';
 
