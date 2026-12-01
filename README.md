@@ -58,6 +58,10 @@ RGBW and tunable-white lights use `sequenceColorIdx`, when available, to detect 
 
 RGBW endpoints expose hue/saturation, CIE xy and colour temperature, not enhanced hue. Loxone only accepts `hsv`, so xy colours are converted to hue and saturation before sending, and `currentX`/`currentY` follow Loxone colour feedback. Moods, outlets, switches, and buttons retain their existing command handling.
 
+### Device names
+
+Devices are named `Room/Control`, with the mood or Radio output name appended where relevant. Matter limits names to 32 UTF-8 bytes, and accented characters count as two bytes. Longer names are shortened without splitting characters; the room and control part is cut first so the mood or output name stays visible. A warning is logged for each shortened name.
+
 ## Configuration
 
 The plugin needs to be configured before use with the following values:

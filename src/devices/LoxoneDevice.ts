@@ -258,12 +258,15 @@ abstract class LoxoneDevice<T extends string = string> {
   }
 
   protected setNameSuffix(nameSuffix: string): void {
-    this.longname = this.limitName(`${this.roomname}/${this.control.name}/${nameSuffix}`);
+    this.longname = this.limitName(`${this.roomname}/${this.control.name}`, `/${nameSuffix}`);
   }
 
-  private limitName(name: string): string {
+  // Shortens the prefix first so a distinguishing suffix (mood or output name) survives truncation.
+  private limitName(prefix: string, suffix = ''): string {
+    const name = prefix + suffix;
     if (Buffer.byteLength(name, 'utf8') <= MAX_NAME_BYTES) return name;
-    const truncated = truncateUtf8(name, MAX_NAME_BYTES);
+    const prefixBytes = MAX_NAME_BYTES - Buffer.byteLength(suffix, 'utf8');
+    const truncated = prefixBytes > 0 ? truncateUtf8(prefix, prefixBytes) + suffix : truncateUtf8(name, MAX_NAME_BYTES);
     this.host.log.warn(`Long name '${name}' exceeds ${MAX_NAME_BYTES} bytes and will be truncated to '${truncated}'.`);
     return truncated;
   }
