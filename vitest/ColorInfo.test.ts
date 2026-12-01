@@ -2,10 +2,12 @@ import {
   ColorInfo,
   clamp,
   kelvinToMireds,
+  loxoneHueSaturationToMatterXy,
   loxoneHueToMatter,
   loxoneSaturationToMatter,
   matterHueToLoxone,
   matterSaturationToLoxone,
+  matterXyToLoxoneHueSaturation,
   miredsToKelvin,
 } from '../src/data/ColorInfo.js';
 import { buildControl, createTextEvent, loadSample } from './helpers/loxoneFixtures.js';
@@ -81,6 +83,19 @@ describe('color conversions', () => {
     expect(kelvinToMireds(0)).toBe(0);
     expect(kelvinToMireds(Number.NaN)).toBe(0);
     expect(miredsToKelvin(-1)).toBe(0);
+  });
+
+  test('CIE xy converts to Loxone hue and saturation and back', () => {
+    for (const [hue, saturation] of [
+      [0, 100],
+      [120, 100],
+      [240, 100],
+    ] as const) {
+      const { currentX, currentY } = loxoneHueSaturationToMatterXy(hue, saturation);
+      expect(matterXyToLoxoneHueSaturation(currentX, currentY)).toEqual({ hue, saturation });
+    }
+    expect(loxoneHueSaturationToMatterXy(0, 0)).toEqual({ currentX: 21_148, currentY: 21_561 });
+    expect(matterXyToLoxoneHueSaturation(30_000, 0)).toEqual({ hue: 0, saturation: 0 });
   });
 
   test('clamp bounds a value', () => {

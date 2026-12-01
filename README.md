@@ -48,7 +48,7 @@ Run `npm test` to execute the Vitest suite, `npm run test:watch` for watch mode,
 
 ### Light commands
 
-On/off lights, dimmers, tunable-white lights, and RGBW lights forward accepted Matter state changes to Loxone. This includes toggle, timed on/off, off-with-effect, and global-scene recall. Dimmers and colour lights also support level move/step/stop commands, including their OnOff variants. RGBW lights support hue/saturation move and step commands; RGBW and tunable-white lights support colour-temperature move/step/stop commands.
+On/off lights, dimmers, tunable-white lights, and RGBW lights forward accepted Matter state changes to Loxone. This includes toggle, timed on/off, off-with-effect, and global-scene recall. Dimmers and colour lights also support level move/step/stop commands, including their OnOff variants. RGBW lights support hue/saturation move and step commands and CIE xy colour commands; RGBW and tunable-white lights support colour-temperature move/step/stop commands.
 
 Matter.js manages transitions and timers; the plugin sends the resulting levels and colours to Loxone. Physical fade timing depends on Miniserver responsiveness. Outgoing updates are serialized, with intermediate pending values coalesced when Loxone is slower than the transition. Loxone feedback is not echoed back as a command.
 
@@ -56,7 +56,7 @@ Dimmers use Loxone's native `on` command for on, toggle-on, and timed-on request
 
 RGBW and tunable-white lights use `sequenceColorIdx`, when available, to detect active Loxone sequences. Brightness-only updates during an active sequence use `setBrightness`; colour changes use `hsv` or `temp`. Without a reported active sequence, brightness and off commands use the current fixed colour with the requested brightness (zero for off). Pending colour values are retained when brightness updates are coalesced. Sequence preservation across off/on, including daylight sequences, still requires live-device verification.
 
-RGBW endpoints expose hue/saturation and colour temperature, not XY or enhanced hue. Moods, outlets, switches, and buttons retain their existing command handling.
+RGBW endpoints expose hue/saturation, CIE xy and colour temperature, not enhanced hue. Loxone only accepts `hsv`, so xy colours are converted to hue and saturation before sending, and `currentX`/`currentY` follow Loxone colour feedback. Moods, outlets, switches, and buttons retain their existing command handling.
 
 ## Configuration
 

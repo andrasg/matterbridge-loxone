@@ -3,7 +3,18 @@ import type { Control } from 'loxone-ts-api/structure';
 import { bridgedNode, powerSource, extendedColorLight, type MatterbridgeEndpoint } from 'matterbridge';
 import { OnOff, LevelControl, ColorControl } from 'matterbridge/matter/clusters';
 
-import { ColorInfo, kelvinToMireds, miredsToKelvin, clamp, loxoneHueToMatter, loxoneSaturationToMatter, matterHueToLoxone, matterSaturationToLoxone } from '../data/ColorInfo.js';
+import {
+  ColorInfo,
+  kelvinToMireds,
+  miredsToKelvin,
+  clamp,
+  loxoneHueSaturationToMatterXy,
+  loxoneHueToMatter,
+  loxoneSaturationToMatter,
+  matterHueToLoxone,
+  matterSaturationToLoxone,
+  matterXyToLoxoneHueSaturation,
+} from '../data/ColorInfo.js';
 import { LoxoneLevelInfo } from '../data/LoxoneLevelInfo.js';
 import { MatterLevelInfo } from '../data/MatterLevelInfo.js';
 import type { DeviceHost } from './DeviceHost.js';
@@ -73,12 +84,21 @@ class RgbwLight extends LoxoneDevice<StateNameType> {
 
     const level = new LoxoneLevelInfo(this.currentBrightness);
     const initialMireds = clamp(kelvinToMireds(this.currentKelvin), this.minMireds, this.maxMireds);
+    const initialXy = loxoneHueSaturationToMatterXy(this.currentHue, this.currentSaturation);
 
     this.Endpoint = this.createDefaultEndpoint()
       .createDefaultGroupsClusterServer()
       .createDefaultOnOffClusterServer(level.onOff)
       .createDefaultLevelControlClusterServer(level.onOff ? level.matterLevel : 254)
-      .createHsColorControlClusterServer(loxoneHueToMatter(this.currentHue), loxoneSaturationToMatter(this.currentSaturation), initialMireds, this.minMireds, this.maxMireds);
+      .createDefaultColorControlClusterServer(
+        initialXy.currentX,
+        initialXy.currentY,
+        loxoneHueToMatter(this.currentHue),
+        loxoneSaturationToMatter(this.currentSaturation),
+        initialMireds,
+        this.minMireds,
+        this.maxMireds,
+      );
 
     if (info?.kind === 'temp') {
       this.Endpoint.behaviors.require(this.Endpoint.behaviors.supported.colorControl, {
@@ -103,6 +123,12 @@ class RgbwLight extends LoxoneDevice<StateNameType> {
       const mireds = colorState?.colorTemperatureMireds ?? this.Endpoint.getAttribute(ColorControl, 'colorTemperatureMireds') ?? this.minMireds;
       const kelvin = clamp(miredsToKelvin(mireds), this.minKelvin, this.maxKelvin);
       return `temp(${brightness},${kelvin})`;
+    }
+    if (colorMode === ColorControl.ColorMode.CurrentXAndCurrentY) {
+      const currentX = colorState?.currentX ?? this.Endpoint.getAttribute(ColorControl, 'currentX') ?? 0;
+      const currentY = colorState?.currentY ?? this.Endpoint.getAttribute(ColorControl, 'currentY') ?? 0;
+      const { hue, saturation } = matterXyToLoxoneHueSaturation(currentX, currentY);
+      return `hsv(${hue},${saturation},${brightness})`;
     }
     const hue = matterHueToLoxone(colorState?.currentHue ?? this.Endpoint.getAttribute(ColorControl, 'currentHue') ?? 0);
     const saturation = matterSaturationToLoxone(colorState?.currentSaturation ?? this.Endpoint.getAttribute(ColorControl, 'currentSaturation') ?? 0);
@@ -146,6 +172,9 @@ class RgbwLight extends LoxoneDevice<StateNameType> {
       await this.Endpoint.updateAttribute(ColorControl.id, 'colorMode', ColorControl.ColorMode.CurrentHueAndCurrentSaturation, this.Endpoint.log);
       await this.Endpoint.updateAttribute(ColorControl.id, 'currentHue', loxoneHueToMatter(info.hue), this.Endpoint.log);
       await this.Endpoint.updateAttribute(ColorControl.id, 'currentSaturation', loxoneSaturationToMatter(info.saturation), this.Endpoint.log);
+      const { currentX, currentY } = loxoneHueSaturationToMatterXy(info.hue, info.saturation);
+      await this.Endpoint.updateAttribute(ColorControl.id, 'currentX', currentX, this.Endpoint.log);
+      await this.Endpoint.updateAttribute(ColorControl.id, 'currentY', currentY, this.Endpoint.log);
     } else if (info.kind === 'temp' && info.kelvin > 0) {
       this.currentKelvin = clamp(info.kelvin, this.minKelvin, this.maxKelvin);
       const mireds = clamp(kelvinToMireds(this.currentKelvin), this.minMireds, this.maxMireds);

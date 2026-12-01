@@ -1,6 +1,11 @@
 import type { LoxoneTextEvent } from 'loxone-ts-api/events';
+import { rgbColorToXYColor, xyColorToRgbColor } from 'matterbridge/utils';
 
 export type LoxoneColorKind = 'hsv' | 'temp';
+
+// Matter stores CIE x and y as value * 65536, capped at 65279 (0.996).
+const MATTER_XY_SCALE = 65_536;
+const MATTER_XY_MAX = 65_279;
 
 /**
  * Parses and converts the text value of a Loxone `ColorPickerV2` `color` state.
@@ -105,6 +110,53 @@ export function kelvinToMireds(kelvin: number): number {
 export function miredsToKelvin(mireds: number): number {
   if (!Number.isFinite(mireds) || mireds <= 0) return 0;
   return Math.round(1_000_000 / mireds);
+}
+
+/**
+ * Converts Matter CIE xy coordinates to a Loxone hue and saturation.
+ *
+ * Edge cases:
+ *  - returns hue 0 and saturation 0 for a non-positive y, which has no colour
+ *
+ * @param {number} currentX The Matter currentX attribute (0-65279, x * 65536).
+ * @param {number} currentY The Matter currentY attribute (0-65279, y * 65536).
+ *
+ * @returns {{ hue: number, saturation: number }} The Loxone hue (0-359) and saturation (0-100).
+ */
+export function matterXyToLoxoneHueSaturation(currentX: number, currentY: number): { hue: number; saturation: number } {
+  const y = currentY / MATTER_XY_SCALE;
+  if (!Number.isFinite(y) || y <= 0) return { hue: 0, saturation: 0 };
+  const { r, g, b } = xyColorToRgbColor(currentX / MATTER_XY_SCALE, y);
+  const max = Math.max(r, g, b);
+  const delta = max - Math.min(r, g, b);
+  if (max === 0 || delta === 0) return { hue: 0, saturation: 0 };
+  let sector: number;
+  if (max === r) sector = (g - b) / delta;
+  else if (max === g) sector = (b - r) / delta + 2;
+  else sector = (r - g) / delta + 4;
+  const hue = (Math.round(sector * 60) + 360) % 360;
+  return { hue, saturation: Math.round((delta / max) * 100) };
+}
+
+/**
+ * Converts a Loxone hue and saturation to Matter CIE xy coordinates, at full brightness.
+ *
+ * @param {number} hue The Loxone hue (0-360).
+ * @param {number} saturation The Loxone saturation (0-100).
+ *
+ * @returns {{ currentX: number, currentY: number }} The Matter currentX and currentY attributes (0-65279).
+ */
+export function loxoneHueSaturationToMatterXy(hue: number, saturation: number): { currentX: number; currentY: number } {
+  const s = clamp(saturation, 0, 100) / 100;
+  const channel = (n: number): number => {
+    const k = (n + (((hue % 360) + 360) % 360) / 60) % 6;
+    return Math.round(255 * (1 - s * Math.max(0, Math.min(k, 4 - k, 1))));
+  };
+  const { x, y } = rgbColorToXYColor({ r: channel(5), g: channel(3), b: channel(1) });
+  return {
+    currentX: clamp(Math.round(x * MATTER_XY_SCALE), 0, MATTER_XY_MAX),
+    currentY: clamp(Math.round(y * MATTER_XY_SCALE), 0, MATTER_XY_MAX),
+  };
 }
 
 export function clamp(value: number, min: number, max: number): number {
