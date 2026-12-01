@@ -57,7 +57,7 @@
     "loxone-ts-api:update": "rm -rf node_modules/loxone-ts-api && npm i loxone-ts-api && sudo npm link matterbridge"
   },
   "dependencies": {
-    "loxone-ts-api": "^3.0.0-preview.1",
+    "loxone-ts-api": "preview",
     "node-persist-manager": "^2.0.2"
   },
   "devDependencies": {
