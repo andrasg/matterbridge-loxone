@@ -1,35 +1,32 @@
-import type Control from "loxone-ts-api/dist/Structure/Control.js";
-import type { DeviceHost } from "./DeviceHost.js";
-import type { AdditionalConfig, LoxoneDevice } from "./LoxoneDevice.js";
-import { AirConditioner } from "./AirConditioner.js";
-import { CoAlarm } from "./CoAlarm.js";
-import { ContactSensor } from "./ContactSensor.js";
-import { DimmerLight } from "./DimmerLight.js";
-import { HumiditySensor } from "./HumiditySensor.js";
-import { createLightOutputDevice } from "./LightOutput.js";
-import { LightMood } from "./LightMood.js";
-import { LightSensor } from "./LightSensor.js";
-import { MotionSensor } from "./MotionSensor.js";
-import { OnOffButton } from "./OnOffButton.js";
-import { OnOffLight } from "./OnOffLight.js";
-import { OnOffOutlet } from "./OnOffOutlet.js";
-import { OnOffSwitch } from "./OnOffSwitch.js";
-import { PressureSensor } from "./PressureSensor.js";
-import { PushButton } from "./PushButton.js";
-import { RadioButton } from "./RadioButton.js";
-import { RgbwLight } from "./RgbwLight.js";
-import { SmokeAlarm } from "./SmokeAlarm.js";
-import { TemperatureSensor } from "./TemperatureSensor.js";
-import { TunableWhiteLight } from "./TunableWhiteLight.js";
-import { WaterLeakSensor } from "./WaterLeakSensor.js";
-import { WindowShade } from "./WindowShade.js";
+import type { Control } from 'loxone-ts-api/structure';
+
+import { AirConditioner } from './AirConditioner.js';
+import { CoAlarm } from './CoAlarm.js';
+import { ContactSensor } from './ContactSensor.js';
+import type { DeviceHost } from './DeviceHost.js';
+import { DimmerLight } from './DimmerLight.js';
+import { HumiditySensor } from './HumiditySensor.js';
+import { LightMood } from './LightMood.js';
+import { createLightOutputDevice } from './LightOutput.js';
+import { LightSensor } from './LightSensor.js';
+import type { AdditionalConfig, LoxoneDevice } from './LoxoneDevice.js';
+import { MotionSensor } from './MotionSensor.js';
+import { OnOffButton } from './OnOffButton.js';
+import { OnOffLight } from './OnOffLight.js';
+import { OnOffOutlet } from './OnOffOutlet.js';
+import { OnOffSwitch } from './OnOffSwitch.js';
+import { PressureSensor } from './PressureSensor.js';
+import { PushButton } from './PushButton.js';
+import { RadioButton } from './RadioButton.js';
+import { RgbwLight } from './RgbwLight.js';
+import { SmokeAlarm } from './SmokeAlarm.js';
+import { TemperatureSensor } from './TemperatureSensor.js';
+import { TunableWhiteLight } from './TunableWhiteLight.js';
+import { WaterLeakSensor } from './WaterLeakSensor.js';
+import { WindowShade } from './WindowShade.js';
 
 /** Creates a device for a Loxone control. */
-export type LoxoneDeviceFactory = (
-  control: Control,
-  host: DeviceHost,
-  additionalConfig: AdditionalConfig,
-) => LoxoneDevice;
+export type LoxoneDeviceFactory = (control: Control, host: DeviceHost, additionalConfig: AdditionalConfig) => LoxoneDevice;
 
 /** A concrete `LoxoneDevice` subclass that declares the config type names it handles. */
 interface LoxoneDeviceConstructor {
@@ -69,9 +66,7 @@ const deviceConstructors: readonly LoxoneDeviceConstructor[] = [
 ];
 
 /** Factories that are not a plain constructor because they resolve the device type at runtime. */
-const additionalFactories: readonly (readonly [string, LoxoneDeviceFactory])[] = [
-  ["lightoutput", createLightOutputDevice],
-];
+const additionalFactories: readonly (readonly [string, LoxoneDeviceFactory])[] = [['lightoutput', createLightOutputDevice]];
 
 /**
  * Builds the lookup table of device factories keyed by lower-cased config type name.
@@ -95,14 +90,9 @@ function buildDeviceFactories(): ReadonlyMap<string, LoxoneDeviceFactory> {
     for (const typeName of typeNames) {
       const key = typeName.toLowerCase();
       if (factories.has(key)) {
-        throw new Error(
-          `Device type name '${typeName}' from ${deviceConstructor.name} is already registered`,
-        );
+        throw new Error(`Device type name '${typeName}' from ${deviceConstructor.name} is already registered`);
       }
-      factories.set(
-        key,
-        (control, host, additionalConfig) => new deviceConstructor(control, host, additionalConfig),
-      );
+      factories.set(key, (control, host, additionalConfig) => new deviceConstructor(control, host, additionalConfig));
     }
   }
 

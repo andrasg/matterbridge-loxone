@@ -1,4 +1,4 @@
-import type Control from 'loxone-ts-api/dist/Structure/Control.js';
+import type { Control } from 'loxone-ts-api/structure';
 import { onOffLight } from 'matterbridge';
 
 import type { DeviceHost } from './DeviceHost.js';

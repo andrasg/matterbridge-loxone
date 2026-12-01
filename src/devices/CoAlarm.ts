@@ -1,12 +1,12 @@
-import { bridgedNode, type MatterbridgeEndpoint, powerSource, smokeCoAlarm } from "matterbridge";
-import type { DeviceHost } from "./DeviceHost.js";
-import { SmokeCoAlarm } from "matterbridge/matter/clusters";
-import { LoxoneDevice } from "./LoxoneDevice.js";
-import LoxoneValueEvent from "loxone-ts-api/dist/LoxoneEvents/LoxoneValueEvent.js";
-import type LoxoneTextEvent from "loxone-ts-api/dist/LoxoneEvents/LoxoneTextEvent.js";
-import type Control from "loxone-ts-api/dist/Structure/Control.js";
-import { ACTIVE_ONLY_STATE_NAMES, type ActiveOnlyStateNamesType } from "./SingleDataPointSensor.js";
-import { alarmStateValueConverter } from "../utils/Converters.js";
+import { type LoxoneTextEvent, LoxoneValueEvent } from 'loxone-ts-api/events';
+import type { Control } from 'loxone-ts-api/structure';
+import { bridgedNode, type MatterbridgeEndpoint, powerSource, smokeCoAlarm } from 'matterbridge';
+import { SmokeCoAlarm } from 'matterbridge/matter/clusters';
+
+import { alarmStateValueConverter } from '../utils/Converters.js';
+import type { DeviceHost } from './DeviceHost.js';
+import { LoxoneDevice } from './LoxoneDevice.js';
+import { ACTIVE_ONLY_STATE_NAMES, type ActiveOnlyStateNamesType } from './SingleDataPointSensor.js';
 
 class CoAlarm extends LoxoneDevice<ActiveOnlyStateNamesType> {
   public Endpoint: MatterbridgeEndpoint;
@@ -17,11 +17,11 @@ class CoAlarm extends LoxoneDevice<ActiveOnlyStateNamesType> {
       host,
       [smokeCoAlarm, bridgedNode, powerSource],
       ACTIVE_ONLY_STATE_NAMES,
-      "co alarm",
-      `${CoAlarm.name}_${control.structureSection.uuidAction.replace(/-/g, "_")}`,
+      'co alarm',
+      `${CoAlarm.name}_${control.structureSection.uuidAction.replace(/-/g, '_')}`,
     );
 
-    const latestValue = this.getLatestValueEvent("active");
+    const latestValue = this.getLatestValueEvent('active');
     const alarmState: SmokeCoAlarm.AlarmState = alarmStateValueConverter(latestValue);
 
     this.Endpoint = this.createDefaultEndpoint().createCoOnlySmokeCOAlarmClusterServer(alarmState);
@@ -34,17 +34,17 @@ class CoAlarm extends LoxoneDevice<ActiveOnlyStateNamesType> {
   }
 
   override async populateInitialState(): Promise<void> {
-    const latestValue = this.getLatestValueEvent("active");
+    const latestValue = this.getLatestValueEvent('active');
     await this.updateAttributesFromLoxoneEvent(latestValue);
   }
 
   private async updateAttributesFromLoxoneEvent(event: LoxoneValueEvent): Promise<void> {
     const alarmState: SmokeCoAlarm.AlarmState = alarmStateValueConverter(event);
-    await this.Endpoint.updateAttribute(SmokeCoAlarm.id, "coState", alarmState, this.Endpoint.log);
+    await this.Endpoint.updateAttribute(SmokeCoAlarm.id, 'coState', alarmState, this.Endpoint.log);
   }
 
   static override typeNames(): string[] {
-    return ["co", "cosensor"];
+    return ['co', 'cosensor'];
   }
 }
 

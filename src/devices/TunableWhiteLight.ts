@@ -1,12 +1,12 @@
-import LoxoneTextEvent from 'loxone-ts-api/dist/LoxoneEvents/LoxoneTextEvent.js';
-import LoxoneValueEvent from 'loxone-ts-api/dist/LoxoneEvents/LoxoneValueEvent.js';
-import type Control from 'loxone-ts-api/dist/Structure/Control.js';
+import { LoxoneTextEvent, LoxoneValueEvent } from 'loxone-ts-api/events';
+import type { Control } from 'loxone-ts-api/structure';
 import { bridgedNode, powerSource, colorTemperatureLight, type MatterbridgeEndpoint } from 'matterbridge';
 import { OnOff, LevelControl, ColorControl } from 'matterbridge/matter/clusters';
 
 import { ColorInfo, kelvinToMireds, miredsToKelvin, clamp } from '../data/ColorInfo.js';
 import { LoxoneLevelInfo } from '../data/LoxoneLevelInfo.js';
 import { MatterLevelInfo } from '../data/MatterLevelInfo.js';
+import { getDetail } from '../utils/ControlDetails.js';
 import type { DeviceHost } from './DeviceHost.js';
 import { LightCommandBridge } from './LightCommandBridge.js';
 import { LoxoneDevice } from './LoxoneDevice.js';
@@ -126,9 +126,8 @@ class TunableWhiteLight extends LoxoneDevice<StateNameType> {
   }
 
   private static readKelvinRange(control: Control): { min: number; max: number } {
-    const details = control.structureSection?.details ?? {};
-    const minRaw = Number(details.TWMin ?? details.minKelvin);
-    const maxRaw = Number(details.TWMax ?? details.maxKelvin);
+    const minRaw = Number(getDetail(control, 'TWMin') ?? getDetail(control, 'minKelvin'));
+    const maxRaw = Number(getDetail(control, 'TWMax') ?? getDetail(control, 'maxKelvin'));
     const min = Number.isFinite(minRaw) && minRaw > 0 ? minRaw : DEFAULT_MIN_KELVIN;
     const max = Number.isFinite(maxRaw) && maxRaw > 0 ? maxRaw : DEFAULT_MAX_KELVIN;
     return min <= max ? { min, max } : { min: max, max: min };

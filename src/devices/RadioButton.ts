@@ -1,9 +1,9 @@
-import type LoxoneTextEvent from 'loxone-ts-api/dist/LoxoneEvents/LoxoneTextEvent.js';
-import LoxoneValueEvent from 'loxone-ts-api/dist/LoxoneEvents/LoxoneValueEvent.js';
-import type Control from 'loxone-ts-api/dist/Structure/Control.js';
+import { type LoxoneTextEvent, LoxoneValueEvent } from 'loxone-ts-api/events';
+import type { Control } from 'loxone-ts-api/structure';
 import { bridgedNode, powerSource, onOffLightSwitch, type MatterbridgeEndpoint } from 'matterbridge';
 import { OnOff } from 'matterbridge/matter/clusters';
 
+import { getDetail, getProperty } from '../utils/ControlDetails.js';
 import type { DeviceHost } from './DeviceHost.js';
 import { type AdditionalConfig, LoxoneDevice } from './LoxoneDevice.js';
 
@@ -101,14 +101,14 @@ class RadioButton extends LoxoneDevice<StateNameType> {
 
   private getOutputName(): string {
     if (this.outputId === 0) {
-      const name = this.control.structureSection.details.allOff;
+      const name = getDetail(this.control, 'allOff');
       if (typeof name !== 'string' || name.trim() === '') {
         throw new Error(`Control ${this.control.name} does not support allOff.`);
       }
       return name;
     } else {
-      const output = this.control.structureSection.details.outputs[this.outputId];
-      if (!output) {
+      const output = getProperty(getDetail(this.control, 'outputs'), String(this.outputId));
+      if (typeof output !== 'string' || output === '') {
         throw new Error(`Could not find output ${this.outputId} for control ${this.control.name}`);
       }
       return output;

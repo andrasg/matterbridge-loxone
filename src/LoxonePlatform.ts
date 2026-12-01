@@ -1,7 +1,6 @@
-import LoxoneClient from 'loxone-ts-api';
-import type LoxoneTextEvent from 'loxone-ts-api/dist/LoxoneEvents/LoxoneTextEvent.js';
-import type LoxoneValueEvent from 'loxone-ts-api/dist/LoxoneEvents/LoxoneValueEvent.js';
-import type State from 'loxone-ts-api/dist/Structure/State.js';
+import { LoxoneClient } from 'loxone-ts-api';
+import type { LoxoneTextEvent, LoxoneValueEvent } from 'loxone-ts-api/events';
+import type { State } from 'loxone-ts-api/structure';
 import { MatterbridgeDynamicPlatform, type MatterbridgeEndpoint, type PlatformMatterbridge } from 'matterbridge';
 import { type AnsiLogger, YELLOW, LogLevel, CYAN, nf } from 'matterbridge/logger';
 import { isValidNumber, isValidString } from 'matterbridge/utils';
@@ -71,15 +70,17 @@ export class LoxonePlatform extends MatterbridgeDynamicPlatform implements Devic
     this.loxoneClient = new LoxoneClient(`${this.config.host}:${this.config.port}`, this.config.username, this.config.password, {
       messageLogEnabled: true,
       logAllEvents: this.config.logevents,
+      tokenPersistenceEnabled: true,
+      tokenPersistencePath: '.matterbridge/loxone-ts-api',
     });
 
     if (this.config.debug) this.loxoneClient.setLogLevel('debug');
 
     // setup the connection to Loxone
-    this.loxoneClient.on('event_value', (event) => {
+    this.loxoneClient.on('valueEvent', (event) => {
       void this.handleLoxoneEvent(event);
     });
-    this.loxoneClient.on('event_text', (event) => {
+    this.loxoneClient.on('textEvent', (event) => {
       void this.handleLoxoneEvent(event);
     });
   }
