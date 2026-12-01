@@ -34,15 +34,16 @@ describe('LightMood', () => {
     return { host, control, device, endpoint: device.Endpoint };
   }
 
+  // The full name exceeds 32 bytes, so the controller part is shortened to keep the mood name.
   test.each([
-    ['0', 778, 'Mood 778', true],
-    ['99', 777, 'Mood 777', false],
-    ['2', 2, 'Mood 2', false],
-  ])('moodId %s maps to mood %d (%s), initially on=%s', async (moodId, expectedId, name, onOff) => {
+    ['0', 778, 'Mood 778', 'Test Room/LightControllerV/Mood 778', true],
+    ['99', 777, 'Mood 777', 'Test Room/LightControllerV/Mood 777', false],
+    ['2', 2, 'Mood 2', 'Test Room/LightControllerV2 /Mood 2', false],
+  ])('moodId %s maps to mood %d (%s) named %s, initially on=%s', async (moodId, expectedId, name, longname, onOff) => {
     const { device, endpoint } = await createMood(moodId);
     expect(device.moodId).toBe(expectedId);
     expect(device.moodName).toBe(name);
-    expect(device.longname).toBe(`Test Room/LightControllerV2 sample/${name}`);
+    expect(device.longname).toBe(longname);
     expect(endpoint.getAttribute(OnOff, 'onOff')).toBe(onOff);
   });
 

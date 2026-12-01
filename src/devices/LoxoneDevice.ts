@@ -16,6 +16,28 @@ import { PowerSource } from 'matterbridge/matter/clusters';
 import { BatteryLevelInfo } from '../data/BatteryLevelInfo.js';
 import type { DeviceHost } from './DeviceHost.js';
 
+// Matter limits the bridged device nodeLabel to 32 bytes of UTF-8.
+const MAX_NAME_BYTES = 32;
+
+/**
+ * Shortens a name to at most a number of UTF-8 bytes without splitting a character.
+ *
+ * @param {string} name The name.
+ * @param {number} maxBytes The maximum length in UTF-8 bytes.
+ *
+ * @returns {string} The name, or its longest prefix that fits.
+ */
+export function truncateUtf8(name: string, maxBytes: number): string {
+  let bytes = 0;
+  let result = '';
+  for (const character of name) {
+    bytes += Buffer.byteLength(character, 'utf8');
+    if (bytes > maxBytes) break;
+    result += character;
+  }
+  return result;
+}
+
 export const BASE_STATE_NAMES = ['battery'] as const;
 export type BaseStateNameType = (typeof BASE_STATE_NAMES)[number];
 
@@ -76,11 +98,11 @@ abstract class LoxoneDevice<T extends string = string> {
     }
 
     this.roomname = control.room.name;
-    this.longname = `${this.roomname}/${this.control.name}`;
     this.host = host;
     this.typeName = typeName;
     this.deviceTypeDefinitions = deviceTypeDefinitions;
     this.uniqueStorageKey = uniqueStorageKey;
+    this.longname = this.limitName(`${this.roomname}/${this.control.name}`);
   }
 
   /**
@@ -236,7 +258,14 @@ abstract class LoxoneDevice<T extends string = string> {
   }
 
   protected setNameSuffix(nameSuffix: string): void {
-    this.longname += `/${nameSuffix}`;
+    this.longname = this.limitName(`${this.roomname}/${this.control.name}/${nameSuffix}`);
+  }
+
+  private limitName(name: string): string {
+    if (Buffer.byteLength(name, 'utf8') <= MAX_NAME_BYTES) return name;
+    const truncated = truncateUtf8(name, MAX_NAME_BYTES);
+    this.host.log.warn(`Long name '${name}' exceeds ${MAX_NAME_BYTES} bytes and will be truncated to '${truncated}'.`);
+    return truncated;
   }
 
   private async handleBatteryEvent(event: LoxoneEvent): Promise<void> {
