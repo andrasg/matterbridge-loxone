@@ -3,7 +3,6 @@ import type { Control } from 'loxone-ts-api/structure';
 import { bridgedNode, type MatterbridgeEndpoint, powerSource, smokeCoAlarm } from 'matterbridge';
 import { SmokeCoAlarm } from 'matterbridge/matter/clusters';
 
-import { getDetail } from '../utils/ControlDetails.js';
 import type { DeviceHost } from './DeviceHost.js';
 import { LoxoneDevice } from './LoxoneDevice.js';
 
@@ -18,7 +17,7 @@ class SmokeAlarm extends LoxoneDevice<StateNameType> {
   constructor(control: Control, host: DeviceHost) {
     super(control, host, [smokeCoAlarm, bridgedNode, powerSource], STATE_NAMES, 'smoke alarm', `${SmokeAlarm.name}_${control.structureSection.uuidAction.replace(/-/g, '_')}`);
 
-    const availableAlarms = getDetail(control, 'availableAlarms');
+    const availableAlarms = control.structureSection.details?.availableAlarms;
     // oxlint-disable-next-line no-bitwise
     const supportsSmoke = typeof availableAlarms === 'number' && (availableAlarms & 0x01) !== 0;
     if (!supportsSmoke) throw new Error(`Control ${control.name} does not support smoke alarms.`);

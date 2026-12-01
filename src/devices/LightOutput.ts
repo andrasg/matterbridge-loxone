@@ -1,6 +1,5 @@
 import type { Control } from 'loxone-ts-api/structure';
 
-import { getDetail } from '../utils/ControlDetails.js';
 import type { DeviceHost } from './DeviceHost.js';
 import { DimmerLight } from './DimmerLight.js';
 import type { AdditionalConfig, LoxoneDevice } from './LoxoneDevice.js';
@@ -21,7 +20,7 @@ import { TunableWhiteLight } from './TunableWhiteLight.js';
 export function createLightOutputDevice(control: Control, host: DeviceHost, _additionalConfig: AdditionalConfig): LoxoneDevice {
   switch (control.type) {
     case 'ColorPickerV2': {
-      const pickerType = getDetail(control, 'pickerType');
+      const pickerType = control.structureSection.details?.pickerType;
       switch (pickerType) {
         case 'TunableWhite':
           return new TunableWhiteLight(control, host);

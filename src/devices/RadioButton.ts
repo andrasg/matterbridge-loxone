@@ -3,7 +3,6 @@ import type { Control } from 'loxone-ts-api/structure';
 import { bridgedNode, powerSource, onOffLightSwitch, type MatterbridgeEndpoint } from 'matterbridge';
 import { OnOff } from 'matterbridge/matter/clusters';
 
-import { getDetail, getProperty } from '../utils/ControlDetails.js';
 import type { DeviceHost } from './DeviceHost.js';
 import { type AdditionalConfig, LoxoneDevice } from './LoxoneDevice.js';
 
@@ -101,13 +100,14 @@ class RadioButton extends LoxoneDevice<StateNameType> {
 
   private getOutputName(): string {
     if (this.outputId === 0) {
-      const name = getDetail(this.control, 'allOff');
+      const name = this.control.structureSection.details?.allOff;
       if (typeof name !== 'string' || name.trim() === '') {
         throw new Error(`Control ${this.control.name} does not support allOff.`);
       }
       return name;
     } else {
-      const output = getProperty(getDetail(this.control, 'outputs'), String(this.outputId));
+      const outputs = this.control.structureSection.details?.outputs;
+      const output: unknown = typeof outputs === 'object' && outputs !== null ? Reflect.get(outputs, String(this.outputId)) : undefined;
       if (typeof output !== 'string' || output === '') {
         throw new Error(`Could not find output ${this.outputId} for control ${this.control.name}`);
       }

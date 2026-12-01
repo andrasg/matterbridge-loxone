@@ -3,7 +3,6 @@ import type { Control } from 'loxone-ts-api/structure';
 import { roomAirConditioner, bridgedNode, type MatterbridgeEndpoint, powerSource } from 'matterbridge';
 import { FanControl, OnOff, TemperatureMeasurement, Thermostat } from 'matterbridge/matter/clusters';
 
-import { getDetail } from '../utils/ControlDetails.js';
 import { onOffValueConverter, numberValueConverter, systemModeValueConverter } from '../utils/Converters.js';
 import type { DeviceHost } from './DeviceHost.js';
 import { LoxoneDevice } from './LoxoneDevice.js';
@@ -29,7 +28,7 @@ class AirConditioner extends LoxoneDevice<StateNameType> {
       `${AirConditioner.name}_${control.structureSection.uuidAction.replace(/-/g, '_')}`,
     );
 
-    const fanSpeedDetails = getDetail(control, 'fanspeed');
+    const fanSpeedDetails = control.structureSection.details?.fanspeed;
     if (!Array.isArray(fanSpeedDetails)) throw new Error(`Missing fan-speed capabilities for ${this.longname}`);
     this.fanSpeeds = [
       ...new Set(
