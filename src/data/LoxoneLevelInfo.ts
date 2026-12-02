@@ -1,4 +1,4 @@
-import LoxoneValueEvent from "loxone-ts-api/dist/LoxoneEvents/LoxoneValueEvent.js";
+import { LoxoneValueEvent } from 'loxone-ts-api/events';
 
 class LoxoneLevelInfo {
   loxoneLevel = 0;
@@ -18,7 +18,7 @@ class LoxoneLevelInfo {
 
     if (event instanceof LoxoneValueEvent) {
       this.loxoneLevel = event.value;
-    } else if (typeof event === "number") {
+    } else if (typeof event === 'number') {
       this.loxoneLevel = event;
     }
 

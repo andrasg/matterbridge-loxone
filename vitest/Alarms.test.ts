@@ -30,7 +30,7 @@ describe('alarms', () => {
 
     test('rejects the captured water-only alarm (availableAlarms 0x02)', () => {
       const control = buildControl('SmokeAlarm');
-      expect(control.structureSection.details.availableAlarms).toBe(0x02);
+      expect(control.structureSection.details?.availableAlarms).toBe(0x02);
       expect(() => new SmokeAlarm(control, createFakeHost())).toThrow('does not support smoke alarms');
     });
 

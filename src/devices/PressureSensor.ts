@@ -1,5 +1,5 @@
-import type LoxoneValueEvent from 'loxone-ts-api/dist/LoxoneEvents/LoxoneValueEvent.js';
-import type Control from 'loxone-ts-api/dist/Structure/Control.js';
+import type { LoxoneValueEvent } from 'loxone-ts-api/events';
+import type { Control } from 'loxone-ts-api/structure';
 import { type MatterbridgeEndpoint, pressureSensor } from 'matterbridge';
 import { PressureMeasurement } from 'matterbridge/matter/clusters';
 

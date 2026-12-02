@@ -1,5 +1,5 @@
 import { ColorControl, LevelControl, OnOff } from 'matterbridge/matter/clusters';
-import { getMoveToColorTemperatureRequest, getMoveToHueAndSaturationRequest, getMoveToLevelRequest } from 'matterbridge/test-utils/matter';
+import { getMoveToColorRequest, getMoveToColorTemperatureRequest, getMoveToHueAndSaturationRequest, getMoveToLevelRequest } from 'matterbridge/test-utils/matter';
 
 import { RgbwLight } from '../src/devices/RgbwLight.js';
 import { TunableWhiteLight } from '../src/devices/TunableWhiteLight.js';
@@ -164,6 +164,9 @@ describe('color lights', () => {
       expect(endpoint.getAttribute(LevelControl, 'currentLevel')).toBe(203);
       expect(endpoint.getAttribute(ColorControl, 'currentHue')).toBe(85);
       expect(endpoint.getAttribute(ColorControl, 'currentSaturation')).toBe(254);
+      // Green, kept in sync for controllers that read CIE xy.
+      expect(endpoint.getAttribute(ColorControl, 'currentX')).toBe(11_298);
+      expect(endpoint.getAttribute(ColorControl, 'currentY')).toBe(48_942);
 
       await sendLoxoneEvent(device, control, 'color', 'temp(40,2700)');
       await settle();
@@ -185,6 +188,17 @@ describe('color lights', () => {
       await settle();
 
       expect(sentCommands(host)).toEqual(['hsv(180,100,50)', 'temp(50,4000)', 'temp(0,4000)']);
+    });
+
+    test('sends hsv() for CIE xy colour commands', async () => {
+      const { host, endpoint } = await createLight({ color: 'hsv(0,100,50)' });
+
+      // CIE xy (0.1355, 0.0399): the blue primary of matterbridge's colour conversion.
+      await endpoint.invokeBehaviorCommand(ColorControl, 'moveToColor', getMoveToColorRequest(8880, 2615, 0, true));
+      await settle();
+
+      expect(endpoint.getAttribute(ColorControl, 'colorMode')).toBe(ColorControl.ColorMode.CurrentXAndCurrentY);
+      expect(sentCommands(host)).toEqual(['hsv(240,100,50)']);
     });
 
     test('is registered for the "rgbw" type name', () => {

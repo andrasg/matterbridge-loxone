@@ -1,5 +1,5 @@
-import type LoxoneValueEvent from "loxone-ts-api/dist/LoxoneEvents/LoxoneValueEvent.js";
-import { SmokeCoAlarm, Thermostat } from "matterbridge/matter/clusters";
+import type { LoxoneValueEvent } from 'loxone-ts-api/events';
+import { SmokeCoAlarm, Thermostat } from 'matterbridge/matter/clusters';
 
 export function onOffValueConverter(event: LoxoneValueEvent | undefined): boolean {
   return event ? event.value === 1 : false;
@@ -14,15 +14,11 @@ export function booleanValueConverter(event: LoxoneValueEvent | undefined): bool
   return event ? event.value === 1 : false;
 }
 
-export function alarmStateValueConverter(
-  event: LoxoneValueEvent | undefined,
-): SmokeCoAlarm.AlarmState {
+export function alarmStateValueConverter(event: LoxoneValueEvent | undefined): SmokeCoAlarm.AlarmState {
   return event?.value === 1 ? SmokeCoAlarm.AlarmState.Critical : SmokeCoAlarm.AlarmState.Normal;
 }
 
-export function systemModeValueConverter(
-  event: LoxoneValueEvent | undefined,
-): Thermostat.SystemMode {
+export function systemModeValueConverter(event: LoxoneValueEvent | undefined): Thermostat.SystemMode {
   switch (event?.value) {
     case 1:
       return Thermostat.SystemMode.Auto;

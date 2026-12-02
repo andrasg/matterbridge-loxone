@@ -1,4 +1,4 @@
-import type State from 'loxone-ts-api/dist/Structure/State.js';
+import type { State } from 'loxone-ts-api/structure';
 import type { AnsiLogger } from 'matterbridge/logger';
 
 import type { LoxonePlatformConfig } from '../LoxonePlatformConfig.js';

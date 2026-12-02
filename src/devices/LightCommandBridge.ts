@@ -7,6 +7,8 @@ export interface LightColorState {
   colorTemperatureMireds: number | undefined;
   currentHue: number | undefined;
   currentSaturation: number | undefined;
+  currentX: number | undefined;
+  currentY: number | undefined;
 }
 
 /** Forwards accepted light state changes, including managed transitions, to Loxone. */
@@ -46,6 +48,8 @@ export class LightCommandBridge {
         colorTemperatureMireds: endpoint.getAttribute(ColorControl, 'colorTemperatureMireds'),
         currentHue: endpoint.hasAttributeServer(ColorControl, 'currentHue') ? endpoint.getAttribute(ColorControl, 'currentHue') : undefined,
         currentSaturation: endpoint.hasAttributeServer(ColorControl, 'currentSaturation') ? endpoint.getAttribute(ColorControl, 'currentSaturation') : undefined,
+        currentX: endpoint.hasAttributeServer(ColorControl, 'currentX') ? endpoint.getAttribute(ColorControl, 'currentX') : undefined,
+        currentY: endpoint.hasAttributeServer(ColorControl, 'currentY') ? endpoint.getAttribute(ColorControl, 'currentY') : undefined,
       };
       this.pendingColorState[attribute] = value;
       changed();
@@ -67,6 +71,10 @@ export class LightCommandBridge {
       if (endpoint.hasAttributeServer(ColorControl, 'currentHue')) {
         endpoint.subscribeAttribute(ColorControl, 'currentHue', (value) => colorChanged('currentHue', value));
         endpoint.subscribeAttribute(ColorControl, 'currentSaturation', (value) => colorChanged('currentSaturation', value));
+      }
+      if (endpoint.hasAttributeServer(ColorControl, 'currentX')) {
+        endpoint.subscribeAttribute(ColorControl, 'currentX', (value) => colorChanged('currentX', value));
+        endpoint.subscribeAttribute(ColorControl, 'currentY', (value) => colorChanged('currentY', value));
       }
     }
   }

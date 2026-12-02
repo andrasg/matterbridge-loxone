@@ -1,6 +1,5 @@
-import type LoxoneTextEvent from 'loxone-ts-api/dist/LoxoneEvents/LoxoneTextEvent.js';
-import LoxoneValueEvent from 'loxone-ts-api/dist/LoxoneEvents/LoxoneValueEvent.js';
-import type Control from 'loxone-ts-api/dist/Structure/Control.js';
+import { type LoxoneTextEvent, LoxoneValueEvent } from 'loxone-ts-api/events';
+import type { Control } from 'loxone-ts-api/structure';
 import { bridgedNode, powerSource, windowCovering, type MatterbridgeEndpoint, type CommandHandlerPayload } from 'matterbridge';
 import { WindowCovering } from 'matterbridge/matter/clusters';
 

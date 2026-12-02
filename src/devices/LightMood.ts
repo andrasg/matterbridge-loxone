@@ -1,18 +1,18 @@
-import { bridgedNode, powerSource, onOffLight, type MatterbridgeEndpoint } from "matterbridge";
-import type { DeviceHost } from "./DeviceHost.js";
-import { OnOff } from "matterbridge/matter/clusters";
-import { type AdditionalConfig, LoxoneDevice } from "./LoxoneDevice.js";
-import LoxoneTextEvent from "loxone-ts-api/dist/LoxoneEvents/LoxoneTextEvent.js";
-import type LoxoneValueEvent from "loxone-ts-api/dist/LoxoneEvents/LoxoneValueEvent.js";
-import type Control from "loxone-ts-api/dist/Structure/Control.js";
+import { LoxoneTextEvent, type LoxoneValueEvent } from 'loxone-ts-api/events';
+import type { Control } from 'loxone-ts-api/structure';
+import { bridgedNode, powerSource, onOffLight, type MatterbridgeEndpoint } from 'matterbridge';
+import { OnOff } from 'matterbridge/matter/clusters';
 
-const STATE_NAMES = ["activeMoods", "moodList"] as const;
+import type { DeviceHost } from './DeviceHost.js';
+import { type AdditionalConfig, LoxoneDevice } from './LoxoneDevice.js';
+
+const STATE_NAMES = ['activeMoods', 'moodList'] as const;
 type StateNameType = (typeof STATE_NAMES)[number];
 
 class LightMood extends LoxoneDevice<StateNameType> {
   public Endpoint: MatterbridgeEndpoint;
   moodId = -1;
-  moodName = "";
+  moodName = '';
 
   constructor(control: Control, host: DeviceHost, additionalConfig: AdditionalConfig) {
     super(
@@ -20,8 +20,8 @@ class LightMood extends LoxoneDevice<StateNameType> {
       host,
       [onOffLight, bridgedNode, powerSource],
       STATE_NAMES,
-      "light mood",
-      `${LightMood.name}_${control.structureSection.uuidAction.replace(/-/g, "_")}_${additionalConfig.moodId}`,
+      'light mood',
+      `${LightMood.name}_${control.structureSection.uuidAction.replace(/-/g, '_')}_${additionalConfig.moodId}`,
     );
 
     if (!additionalConfig || Number.isNaN(Number.parseInt(additionalConfig.moodId))) {
@@ -39,19 +39,15 @@ class LightMood extends LoxoneDevice<StateNameType> {
 
     this.setNameSuffix(this.moodName);
 
-    const latestActiveMoodsEvent = this.getLatestTextEvent("activeMoods");
-    const initialValue = latestActiveMoodsEvent
-      ? this.calculateState(latestActiveMoodsEvent)
-      : false;
+    const latestActiveMoodsEvent = this.getLatestTextEvent('activeMoods');
+    const initialValue = latestActiveMoodsEvent ? this.calculateState(latestActiveMoodsEvent) : false;
 
-    this.Endpoint = this.createDefaultEndpoint()
-      .createDefaultGroupsClusterServer()
-      .createDefaultOnOffClusterServer(initialValue);
+    this.Endpoint = this.createDefaultEndpoint().createDefaultGroupsClusterServer().createDefaultOnOffClusterServer(initialValue);
 
-    this.addLoxoneCommandHandler("on", () => {
+    this.addLoxoneCommandHandler('on', () => {
       return `addMood/${this.moodId}`;
     });
-    this.addLoxoneCommandHandler("off", () => {
+    this.addLoxoneCommandHandler('off', () => {
       return `removeMood/${this.moodId}`;
     });
   }
@@ -59,7 +55,7 @@ class LightMood extends LoxoneDevice<StateNameType> {
   override async handleLoxoneDeviceEvent(event: LoxoneValueEvent | LoxoneTextEvent): Promise<void> {
     if (!(event instanceof LoxoneTextEvent)) return;
 
-    if (this.stateNameOf(event) === "moodList") return;
+    if (this.stateNameOf(event) === 'moodList') return;
 
     await this.updateAttributesFromLoxoneEvent(event);
   }
@@ -69,7 +65,7 @@ class LightMood extends LoxoneDevice<StateNameType> {
   }
 
   private getMoodName(): string {
-    const moodListState = this.control.statesByName.get("moodList");
+    const moodListState = this.control.statesByName.get('moodList');
     if (!moodListState?.latestEvent || !(moodListState.latestEvent instanceof LoxoneTextEvent)) {
       throw new Error(`Could not get moodlist for ${this.control.name}`);
     }
@@ -87,17 +83,17 @@ class LightMood extends LoxoneDevice<StateNameType> {
   }
 
   override async populateInitialState(): Promise<void> {
-    const latestActiveMoodsEvent = this.getLatestTextEvent("activeMoods");
+    const latestActiveMoodsEvent = this.getLatestTextEvent('activeMoods');
     await this.updateAttributesFromLoxoneEvent(latestActiveMoodsEvent);
   }
 
   private async updateAttributesFromLoxoneEvent(event: LoxoneTextEvent): Promise<void> {
     const currentState = this.calculateState(event);
-    await this.Endpoint.updateAttribute(OnOff.id, "onOff", currentState, this.Endpoint.log);
+    await this.Endpoint.updateAttribute(OnOff.id, 'onOff', currentState, this.Endpoint.log);
   }
 
   static override typeNames(): string[] {
-    return ["mood"];
+    return ['mood'];
   }
 }
 

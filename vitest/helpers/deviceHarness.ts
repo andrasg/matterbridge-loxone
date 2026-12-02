@@ -1,7 +1,6 @@
 // Fake DeviceHost and Matter test-environment helpers for device tests.
 
-import type Control from 'loxone-ts-api/dist/Structure/Control.js';
-import type State from 'loxone-ts-api/dist/Structure/State.js';
+import type { Control, State } from 'loxone-ts-api/structure';
 import type { MatterbridgeEndpoint } from 'matterbridge';
 import { AnsiLogger, LogLevel, TimestampFormat } from 'matterbridge/logger';
 import { addDevice, aggregator, createServerNode, createTestEnvironment, deleteDevice, destroyTestEnvironment, flushServerNode, setupTest } from 'matterbridge/test-utils/vitest';

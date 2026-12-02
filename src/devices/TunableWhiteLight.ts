@@ -1,6 +1,5 @@
-import LoxoneTextEvent from 'loxone-ts-api/dist/LoxoneEvents/LoxoneTextEvent.js';
-import LoxoneValueEvent from 'loxone-ts-api/dist/LoxoneEvents/LoxoneValueEvent.js';
-import type Control from 'loxone-ts-api/dist/Structure/Control.js';
+import { LoxoneTextEvent, LoxoneValueEvent } from 'loxone-ts-api/events';
+import type { Control } from 'loxone-ts-api/structure';
 import { bridgedNode, powerSource, colorTemperatureLight, type MatterbridgeEndpoint } from 'matterbridge';
 import { OnOff, LevelControl, ColorControl } from 'matterbridge/matter/clusters';
 
@@ -126,7 +125,7 @@ class TunableWhiteLight extends LoxoneDevice<StateNameType> {
   }
 
   private static readKelvinRange(control: Control): { min: number; max: number } {
-    const details = control.structureSection?.details ?? {};
+    const details = control.structureSection.details ?? {};
     const minRaw = Number(details.TWMin ?? details.minKelvin);
     const maxRaw = Number(details.TWMax ?? details.maxKelvin);
     const min = Number.isFinite(minRaw) && minRaw > 0 ? minRaw : DEFAULT_MIN_KELVIN;

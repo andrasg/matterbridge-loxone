@@ -1,3 +1,7 @@
+import { createHash } from 'node:crypto';
+
+import { LoxoneValueEvent, type LoxoneEvent, LoxoneTextEvent } from 'loxone-ts-api/events';
+import type { Control, State } from 'loxone-ts-api/structure';
 import {
   type CommandHandlerDataMap,
   type CommandHandlerFunction,
@@ -5,19 +9,36 @@ import {
   type CommandHandlerResponseMap,
   type DeviceTypeDefinition,
   MatterbridgeEndpoint,
-} from "matterbridge";
-import type { ActionContext, AtLeastOne, ClusterId } from "matterbridge/matter";
-import { PowerSource } from "matterbridge/matter/clusters";
-import { createHash } from "node:crypto";
-import { BatteryLevelInfo } from "../data/BatteryLevelInfo.js";
-import type { DeviceHost } from "./DeviceHost.js";
-import LoxoneValueEvent from "loxone-ts-api/dist/LoxoneEvents/LoxoneValueEvent.js";
-import LoxoneTextEvent from "loxone-ts-api/dist/LoxoneEvents/LoxoneTextEvent.js";
-import type Control from "loxone-ts-api/dist/Structure/Control.js";
-import type State from "loxone-ts-api/dist/Structure/State.js";
-import type { LoxoneEvent } from "loxone-ts-api/dist/LoxoneEvents/LoxoneEvent.js";
+} from 'matterbridge';
+import type { ActionContext, AtLeastOne, ClusterId } from 'matterbridge/matter';
+import { PowerSource } from 'matterbridge/matter/clusters';
 
-export const BASE_STATE_NAMES = ["battery"] as const;
+import { BatteryLevelInfo } from '../data/BatteryLevelInfo.js';
+import type { DeviceHost } from './DeviceHost.js';
+
+// Matter limits the bridged device nodeLabel to 32 bytes of UTF-8.
+const MAX_NAME_BYTES = 32;
+
+/**
+ * Shortens a name to at most a number of UTF-8 bytes without splitting a character.
+ *
+ * @param {string} name The name.
+ * @param {number} maxBytes The maximum length in UTF-8 bytes.
+ *
+ * @returns {string} The name, or its longest prefix that fits.
+ */
+export function truncateUtf8(name: string, maxBytes: number): string {
+  let bytes = 0;
+  let result = '';
+  for (const character of name) {
+    bytes += Buffer.byteLength(character, 'utf8');
+    if (bytes > maxBytes) break;
+    result += character;
+  }
+  return result;
+}
+
+export const BASE_STATE_NAMES = ['battery'] as const;
 export type BaseStateNameType = (typeof BASE_STATE_NAMES)[number];
 
 export type AdditionalConfig = Record<string, string>;
@@ -44,12 +65,8 @@ type VoidCommandHandlers = Exclude<keyof CommandHandlerDataMap, keyof CommandHan
  *
  * @returns {CommandHandlerFunction<T>} The same handler, typed for `MatterbridgeEndpoint`.
  */
-function asVoidCommandHandler<T extends VoidCommandHandlers>(
-  handler: (data: CommandHandlerPayload<T>) => Promise<void>,
-): CommandHandlerFunction<T>;
-function asVoidCommandHandler(
-  handler: (data: CommandHandlerPayload) => Promise<void>,
-): CommandHandlerFunction {
+function asVoidCommandHandler<T extends VoidCommandHandlers>(handler: (data: CommandHandlerPayload<T>) => Promise<void>): CommandHandlerFunction<T>;
+function asVoidCommandHandler(handler: (data: CommandHandlerPayload) => Promise<void>): CommandHandlerFunction {
   return handler;
 }
 
@@ -69,31 +86,23 @@ abstract class LoxoneDevice<T extends string = string> {
   private batteryUUID: string | undefined;
   public statesByName: Map<T | BaseStateNameType, State> = new Map<T | BaseStateNameType, State>();
 
-  constructor(
-    control: Control,
-    host: DeviceHost,
-    deviceTypeDefinitions: AtLeastOne<DeviceTypeDefinition>,
-    stateNames: readonly T[],
-    typeName: string,
-    uniqueStorageKey: string,
-  ) {
+  constructor(control: Control, host: DeviceHost, deviceTypeDefinitions: AtLeastOne<DeviceTypeDefinition>, stateNames: readonly T[], typeName: string, uniqueStorageKey: string) {
     this.control = control;
 
     // find all states we are interested in and ensure we have a latest value
     for (const stateName of stateNames) {
       const state = control.statesByName.get(stateName);
       if (!state) throw new Error(`Could not find state found for '${stateName}'`);
-      if (!state.latestEvent)
-        throw new Error(`No latest event received for '${stateName}' (${state.uuid.stringValue})`);
+      if (!state.latestEvent) throw new Error(`No latest event received for '${stateName}' (${state.uuid.stringValue})`);
       this.statesByName.set(stateName, state);
     }
 
     this.roomname = control.room.name;
-    this.longname = `${this.roomname}/${this.control.name}`;
     this.host = host;
     this.typeName = typeName;
     this.deviceTypeDefinitions = deviceTypeDefinitions;
     this.uniqueStorageKey = uniqueStorageKey;
+    this.longname = this.limitName(`${this.roomname}/${this.control.name}`);
   }
 
   /**
@@ -102,28 +111,24 @@ abstract class LoxoneDevice<T extends string = string> {
    */
   public createDefaultEndpoint(): MatterbridgeEndpoint {
     // generate a deterministic serial number based on the unique storage key
-    const hash = createHash("sha256").update(this.uniqueStorageKey).digest("hex");
+    const hash = createHash('sha256').update(this.uniqueStorageKey).digest('hex');
     const serial = hash.substring(0, 16);
 
-    const endpoint = new MatterbridgeEndpoint(
-      this.deviceTypeDefinitions,
-      { id: this.uniqueStorageKey },
-      this.host.config.debug,
-    )
+    const endpoint = new MatterbridgeEndpoint(this.deviceTypeDefinitions, { id: this.uniqueStorageKey }, this.host.config.debug)
       .createDefaultIdentifyClusterServer()
       .createDefaultBridgedDeviceBasicInformationClusterServer(
         this.longname,
         serial,
         0xfff1,
-        "Matterbridge",
+        'Matterbridge',
         `Matterbridge ${this.typeName}`,
-        Number.parseInt(this.host.version.replace(/\D/g, "")),
-        this.host.version === "" ? "Unknown" : this.host.version,
-        Number.parseInt(this.host.matterbridgeVersion.replace(/\D/g, "")),
+        Number.parseInt(this.host.version.replace(/\D/g, '')),
+        this.host.version === '' ? 'Unknown' : this.host.version,
+        Number.parseInt(this.host.matterbridgeVersion.replace(/\D/g, '')),
         this.host.matterbridgeVersion,
       );
 
-    endpoint.addCommandHandler("identify", ({ request: { identifyTime } }) => {
+    endpoint.addCommandHandler('identify', ({ request: { identifyTime } }) => {
       this.host.log.info(`Command identify called identifyTime: ${identifyTime}`);
     });
 
@@ -135,9 +140,7 @@ abstract class LoxoneDevice<T extends string = string> {
    * @param {PowerSource.WiredCurrentType} wiredCurrentType The type of wired power source. Default is AC.
    * @returns {LoxoneDevice} For chaining.
    */
-  public WithWiredPower(
-    wiredCurrentType: PowerSource.WiredCurrentType = PowerSource.WiredCurrentType.Ac,
-  ): LoxoneDevice {
+  public WithWiredPower(wiredCurrentType: PowerSource.WiredCurrentType = PowerSource.WiredCurrentType.Ac): LoxoneDevice {
     this.Endpoint.createDefaultPowerSourceWiredClusterServer(wiredCurrentType);
     return this;
   }
@@ -152,26 +155,19 @@ abstract class LoxoneDevice<T extends string = string> {
 
     // find state
     const batteryState = this.host.getState(batteryUUID);
-    if (!batteryState)
-      throw new Error(`Could not find state found for batteryUUID '${batteryUUID}'`);
+    if (!batteryState) throw new Error(`Could not find state found for batteryUUID '${batteryUUID}'`);
 
-    if (!batteryState.latestEvent)
-      throw new Error(`No state received for batteryUUID '${batteryUUID}'`);
+    if (!batteryState.latestEvent) throw new Error(`No state received for batteryUUID '${batteryUUID}'`);
 
     // start listening to battery events
-    this.statesByName.set("battery", batteryState);
+    this.statesByName.set('battery', batteryState);
 
     // set the initial battery attribute
     const batteryLevelInfo = BatteryLevelInfo.fromEvent(batteryState.latestEvent);
     if (batteryLevelInfo.batteryPercentageAdjusted) {
-      this.Endpoint.log.warn(
-        `Battery percentage for ${this.longname} is outside 0-100 or non-finite; clamping to ${batteryLevelInfo.batteryPercent}`,
-      );
+      this.Endpoint.log.warn(`Battery percentage for ${this.longname} is outside 0-100 or non-finite; clamping to ${batteryLevelInfo.batteryPercent}`);
     }
-    this.Endpoint.createDefaultPowerSourceReplaceableBatteryClusterServer(
-      batteryLevelInfo.batteryPercent,
-      batteryLevelInfo.batteryStatus,
-    );
+    this.Endpoint.createDefaultPowerSourceReplaceableBatteryClusterServer(batteryLevelInfo.batteryPercent, batteryLevelInfo.batteryStatus);
 
     // for chaining
     return this;
@@ -182,10 +178,7 @@ abstract class LoxoneDevice<T extends string = string> {
    * @param {T} event One of {@link MatterbridgeEndpointCommands}.
    * @param {} loxoneCommandFormatter Optional function to generate the Loxone command. If not provided, the parameter {@link event} will be used as the Loxone command.
    */
-  public addLoxoneCommandHandler<T extends VoidCommandHandlers>(
-    event: T,
-    loxoneCommandFormatter?: (data: CommandHandlerPayload<T>) => string,
-  ): void {
+  public addLoxoneCommandHandler<T extends VoidCommandHandlers>(event: T, loxoneCommandFormatter?: (data: CommandHandlerPayload<T>) => string): void {
     // if the formatter is not provided, use the event name as the command
     const loxoneCommandFormatterInner = loxoneCommandFormatter ?? ((): string => event);
 
@@ -226,9 +219,7 @@ abstract class LoxoneDevice<T extends string = string> {
         return;
       }
 
-      void this.sendLoxoneCommands(
-        Array.isArray(commandStrings) ? commandStrings : [commandStrings],
-      ).catch((error: unknown) => {
+      void this.sendLoxoneCommands(Array.isArray(commandStrings) ? commandStrings : [commandStrings]).catch((error: unknown) => {
         this.Endpoint.log.error(`Error calling Loxone API command: ${String(error)}`);
       });
     };
@@ -267,37 +258,34 @@ abstract class LoxoneDevice<T extends string = string> {
   }
 
   protected setNameSuffix(nameSuffix: string): void {
-    this.longname += `/${nameSuffix}`;
+    this.longname = this.limitName(`${this.roomname}/${this.control.name}`, `/${nameSuffix}`);
+  }
+
+  // Shortens the prefix first so a distinguishing suffix (mood or output name) survives truncation.
+  private limitName(prefix: string, suffix = ''): string {
+    const name = prefix + suffix;
+    if (Buffer.byteLength(name, 'utf8') <= MAX_NAME_BYTES) return name;
+    const prefixBytes = MAX_NAME_BYTES - Buffer.byteLength(suffix, 'utf8');
+    const truncated = prefixBytes > 0 ? truncateUtf8(prefix, prefixBytes) + suffix : truncateUtf8(name, MAX_NAME_BYTES);
+    this.host.log.warn(`Long name '${name}' exceeds ${MAX_NAME_BYTES} bytes and will be truncated to '${truncated}'.`);
+    return truncated;
   }
 
   private async handleBatteryEvent(event: LoxoneEvent): Promise<void> {
     const batteryLevelInfo = BatteryLevelInfo.fromEvent(event);
     if (batteryLevelInfo.batteryPercentageAdjusted) {
-      this.Endpoint.log.warn(
-        `Battery percentage for ${this.longname} is outside 0-100 or non-finite; clamping to ${batteryLevelInfo.batteryPercent}`,
-      );
+      this.Endpoint.log.warn(`Battery percentage for ${this.longname} is outside 0-100 or non-finite; clamping to ${batteryLevelInfo.batteryPercent}`);
     }
 
-    await this.Endpoint.updateAttribute(
-      PowerSource.id,
-      "batPercentRemaining",
-      batteryLevelInfo.batteryRemaining,
-      this.Endpoint.log,
-    );
-    await this.Endpoint.updateAttribute(
-      PowerSource.id,
-      "batChargeLevel",
-      batteryLevelInfo.batteryStatus,
-      this.Endpoint.log,
-    );
+    await this.Endpoint.updateAttribute(PowerSource.id, 'batPercentRemaining', batteryLevelInfo.batteryRemaining, this.Endpoint.log);
+    await this.Endpoint.updateAttribute(PowerSource.id, 'batChargeLevel', batteryLevelInfo.batteryStatus, this.Endpoint.log);
   }
 
   protected getLatestValueEvent(stateName: T): LoxoneValueEvent {
     const state = this.statesByName.get(stateName);
     if (!state) throw new Error(`State with name '${stateName}' not found`);
     if (!state.latestEvent) throw new Error(`No latest event found for state '${stateName}'`);
-    if (!(state.latestEvent instanceof LoxoneValueEvent))
-      throw new Error(`Latest event for state ${stateName} is not a value event`);
+    if (!(state.latestEvent instanceof LoxoneValueEvent)) throw new Error(`Latest event for state ${stateName} is not a value event`);
     return state.latestEvent;
   }
 
@@ -305,8 +293,7 @@ abstract class LoxoneDevice<T extends string = string> {
     const state = this.statesByName.get(stateName);
     if (!state) throw new Error(`State with name '${stateName}' not found`);
     if (!state.latestEvent) throw new Error(`No latest event found for state '${stateName}'`);
-    if (!(state.latestEvent instanceof LoxoneTextEvent))
-      throw new Error(`Latest event for state ${stateName} is not a text event`);
+    if (!(state.latestEvent instanceof LoxoneTextEvent)) throw new Error(`Latest event for state ${stateName} is not a text event`);
     return state.latestEvent;
   }
 
@@ -316,9 +303,7 @@ abstract class LoxoneDevice<T extends string = string> {
    * @param {LoxoneValueEvent | LoxoneTextEvent} event The event to resolve the state name of.
    * @returns {T | BaseStateNameType | undefined} The state name, or undefined if the event does not belong to a subscribed state.
    */
-  protected stateNameOf(
-    event: LoxoneValueEvent | LoxoneTextEvent,
-  ): T | BaseStateNameType | undefined {
+  protected stateNameOf(event: LoxoneValueEvent | LoxoneTextEvent): T | BaseStateNameType | undefined {
     const stateName = event.state?.name;
     if (stateName === undefined) return undefined;
     for (const knownStateName of this.statesByName.keys()) {
@@ -349,7 +334,7 @@ abstract class LoxoneDevice<T extends string = string> {
   public async restoreState(): Promise<void> {
     if (this.batteryUUID !== undefined) {
       this.Endpoint.log.debug(`Restoring battery state`);
-      const batteryState = this.statesByName.get("battery");
+      const batteryState = this.statesByName.get('battery');
       if (!batteryState?.latestEvent) throw new Error(`Battery state cannot be restored`);
       await this.handleBatteryEvent(batteryState.latestEvent);
     }

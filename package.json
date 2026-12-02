@@ -33,7 +33,7 @@
     "build": "tsc --build tsconfig.build.json",
     "prebuildProduction": "npm run genGitInfo",
     "buildProduction": "tsc --project tsconfig.build.production.json",
-    "clean": "node scripts/clean.mjs",
+    "clean": "rm -rf dist && rm *.tsbuildinfo",
     "cleanBuild": "npm run clean && npm run build",
     "cleanBuildProduction": "npm run clean && npm run buildProduction",
     "deepClean": "node scripts/deep-clean.mjs",
@@ -57,7 +57,7 @@
     "loxone-ts-api:update": "rm -rf node_modules/loxone-ts-api && npm i loxone-ts-api && sudo npm link matterbridge"
   },
   "dependencies": {
-    "loxone-ts-api": "^2.1.0",
+    "loxone-ts-api": "^3.0.0",
     "node-persist-manager": "^2.0.2"
   },
   "devDependencies": {

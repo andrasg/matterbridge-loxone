@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
 
-import type State from 'loxone-ts-api/dist/Structure/State.js';
+import type { State } from 'loxone-ts-api/structure';
 import { invokeSubscribeHandler } from 'matterbridge';
 import { BridgedDeviceBasicInformation, Identify, OnOff, PowerSource } from 'matterbridge/matter/clusters';
 
+import { truncateUtf8 } from '../src/devices/LoxoneDevice.js';
 import { OnOffSwitch } from '../src/devices/OnOffSwitch.js';
 import {
   addLoxoneDevice,
@@ -69,6 +70,20 @@ describe('LoxoneDevice', () => {
     expect(endpoint.getAttribute(BridgedDeviceBasicInformation, 'softwareVersion')).toBe(123);
     expect(endpoint.getAttribute(BridgedDeviceBasicInformation, 'softwareVersionString')).toBe('1.2.3');
     expect(endpoint.getAttribute(PowerSource, 'wiredCurrentType')).toBe(PowerSource.WiredCurrentType.Ac);
+  });
+
+  test('truncates long names to 32 UTF-8 bytes without splitting characters', async () => {
+    const control = buildControl('Switch');
+    control.name = 'Nappali klíma áramellátás';
+    const host = createFakeHost();
+    const warn = vi.spyOn(host.log, 'warn');
+    const device = await addLoxoneDevice(new OnOffSwitch(control, host));
+
+    // 30 characters but 32 bytes: each accented letter takes two bytes.
+    expect(device.longname).toBe('Test Room/Nappali klíma áramel');
+    expect(device.Endpoint.getAttribute(BridgedDeviceBasicInformation, 'nodeLabel')).toBe('Test Room/Nappali klíma áramel');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('exceeds 32 bytes'));
+    expect(truncateUtf8('aé', 2)).toBe('a');
   });
 
   test('logs identify requests on the host logger', async () => {
