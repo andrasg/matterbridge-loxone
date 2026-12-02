@@ -3,8 +3,7 @@
 import { readFileSync } from 'node:fs';
 
 import { LoxoneTextEvent, LoxoneValueEvent } from 'loxone-ts-api/events';
-import { UUID } from 'loxone-ts-api/messages';
-import { Control, Room, State, type StructureFileControl } from 'loxone-ts-api/structure';
+import { UUID, Control, Room, State, type StructureFileControl } from 'loxone-ts-api/structure';
 
 /** A state value captured from the Miniserver. Value states carry `value`, text states carry `text`. */
 export interface SampleEvent {
